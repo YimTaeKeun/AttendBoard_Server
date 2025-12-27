@@ -1,0 +1,29 @@
+package com.ytk.project.AttendBoard.domain.usr.entity;
+
+import com.ytk.project.AttendBoard.domain.center.entity.Center;
+import jakarta.persistence.*;
+import lombok.Getter;
+
+@Entity
+@Getter
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    private UserRole role; // 역할
+
+    @Column(nullable = false)
+    private String username;
+
+    @Column
+    private String socialUniqueId; // 소셜 로그인 유니크 아이디
+
+    @Column
+    private String registerService; // 소셜 로그인 가입 서비스 이름
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "center_id")
+    private Center center;
+}

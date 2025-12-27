@@ -1,0 +1,12 @@
+package com.ytk.project.AttendBoard.domain.usr.repository;
+
+import com.ytk.project.AttendBoard.domain.usr.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+    // 소셜 아이디와 가입 서비스를 기준으로 유저를 찾아냄
+    User findBySocialUniqueIdAndRegisterService(String socialUniqueId, String registerService);
+
+}
