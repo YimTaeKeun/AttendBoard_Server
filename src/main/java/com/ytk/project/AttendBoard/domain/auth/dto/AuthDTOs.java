@@ -22,6 +22,16 @@ public class AuthDTOs {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AuthResponse(TokenResponse token) {}
 
+    public record LogoutRequestDto(
+            @Schema(description = "로그아웃을 위해 현재 가지고 있는 리프레시 토큰이 필요합니다.")
+            String refreshToken
+    ){}
+
+    public record RefreshRequestDto(
+            @Schema(description = "리프레시 토큰")
+            String refreshToken
+    ){}
+
     public record TokenResponse(String accessToken, String refreshToken) {}
 
     /**

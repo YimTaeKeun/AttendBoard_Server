@@ -22,4 +22,17 @@ public class AuthController {
     public ResponseEntity<AuthDTOs.AuthResponse> loginOrRegister(@RequestBody AuthDTOs.SocialLoginRequest dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.loginOrRegister(dto));
     }
+
+    @Operation(description = "사용자 토큰을 리프레시 합니다.")
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthDTOs.AuthResponse> refresh(@RequestBody AuthDTOs.RefreshRequestDto dto){
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.refreshToken(dto.refreshToken()));
+    }
+
+    @Operation(description = "사용자 로그아웃을 처리위해 리프레시 토큰을 만료시킵니다.")
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestBody AuthDTOs.LogoutRequestDto dto){
+        service.logout(dto.refreshToken());
+        return ResponseEntity.ok().build();
+    }
 }
