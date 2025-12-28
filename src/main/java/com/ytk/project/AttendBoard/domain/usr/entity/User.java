@@ -2,10 +2,15 @@ package com.ytk.project.AttendBoard.domain.usr.entity;
 
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Getter
+@Setter
+@NoArgsConstructor
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,4 +31,16 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "center_id")
     private Center center;
+
+    public User(
+        UserRole role,
+        String username,
+        String socialUniqueId,
+        String registerService
+    ){
+        this.role = role;
+        this.username = username;
+        this.socialUniqueId = socialUniqueId;
+        this.registerService = registerService;
+    }
 }
