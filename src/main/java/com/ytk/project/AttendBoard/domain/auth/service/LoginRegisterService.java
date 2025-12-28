@@ -8,6 +8,7 @@ import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
+import com.ytk.project.AttendBoard.global.jwt.token.TokenManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ public class LoginRegisterService {
     private final UserRepository userRepository;
     private final UserService userService;
     private final UserMapper userMapper;
+    private final TokenManager tokenManager;
 
     public AuthDTOs.AuthResponse loginOrRegister(AuthDTOs.SocialLoginRequest request){
         // 소셜 로그인 프로바이더 연결
@@ -37,7 +39,11 @@ public class LoginRegisterService {
         );
 
         // 로그인 토큰 반환
-        return null;
+        String accessToken = tokenManager.issueAccessToken(dto);
+        String refreshToken = tokenManager.issueRefreshToken(dto);
+        return new AuthDTOs.AuthResponse(
+                new AuthDTOs.TokenResponse(accessToken, refreshToken)
+        );
     }
 
     private SocialLoginRegister getSocialLoginRegister(String providerName){
