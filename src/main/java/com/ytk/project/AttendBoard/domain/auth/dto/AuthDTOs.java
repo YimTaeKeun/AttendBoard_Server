@@ -1,7 +1,9 @@
 package com.ytk.project.AttendBoard.domain.auth.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public class AuthDTOs {
     /**
@@ -9,8 +11,11 @@ public class AuthDTOs {
      * */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SocialLoginRequest(
+            @Schema(description = "사용자가 가입/로그인 예정인 서비스 이름을 의미합니다")
             String service,
+            @Schema(description = "로그인/회원가입에 사용하는 토큰/코드 등의 정보를 의미합니다.")
             String token,
+            @Schema(description = "redirectUri가 필요한 곳에서만 사용합니다.")
             String redirectUri
     ) {}
 
@@ -32,8 +37,11 @@ public class AuthDTOs {
      * */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private record UserResponse(
+            @Schema(description = "사용자의 아이디 입니다.")
             Long userId,
+            @Schema(description = "사용자의 이름을 의미합니다.")
             String userName,
+            @Schema(description = "사용자의 역할을 의미합니다.")
             UserRole role
     ){}
 }
