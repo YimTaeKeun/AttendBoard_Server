@@ -3,11 +3,13 @@ package com.ytk.project.AttendBoard.domain.attendance.entity;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalTime;
 
 @Entity
 @Getter
+@Setter
 public class Child {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
