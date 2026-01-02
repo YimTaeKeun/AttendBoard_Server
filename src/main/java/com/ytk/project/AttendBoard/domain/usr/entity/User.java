@@ -22,7 +22,7 @@ public class User {
     @Column(nullable = false)
     private String username;
 
-    @Column
+    @Column(unique = true)
     private String socialUniqueId; // 소셜 로그인 유니크 아이디
 
     @Column
