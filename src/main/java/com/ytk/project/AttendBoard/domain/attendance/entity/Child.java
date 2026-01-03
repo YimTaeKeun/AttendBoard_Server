@@ -3,13 +3,16 @@ package com.ytk.project.AttendBoard.domain.attendance.entity;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalTime;
+import java.util.List;
 
 @Entity
 @Getter
 @Setter
+@NoArgsConstructor
 public class Child {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,11 +27,18 @@ public class Child {
     private String childName;
 
     // 고정 등원 시간
-    @Column
-    private LocalTime fixedCheckInTime;
+    @OneToMany(mappedBy = "child")
+    private List<CommuteTimes> commuteTimes;
 
-    // 고정 하원 시간
-    @Column
-    private LocalTime fixedCheckOutTime;
+    public Child(String childName, Center center) {
+        this.center = center;
+        this.childName = childName;
+    }
 
+    public void addCommuteTime(CommuteTimes newCommuteTime) {
+        this.commuteTimes.add(newCommuteTime);
+        if(newCommuteTime.getChild() == null) {
+            newCommuteTime.setChild(this);
+        }
+    }
 }

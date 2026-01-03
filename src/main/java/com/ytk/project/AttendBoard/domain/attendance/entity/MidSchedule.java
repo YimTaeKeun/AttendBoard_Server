@@ -13,7 +13,7 @@ import java.time.LocalTime;
 @Entity
 @Getter
 @Setter
-public class Schedule {
+public class MidSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
