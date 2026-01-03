@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -28,7 +29,10 @@ public class Child {
 
     // 고정 등원 시간
     @OneToMany(mappedBy = "child")
-    private List<CommuteTimes> commuteTimes;
+    private List<CommuteTimes> commuteTimes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "child")
+    private List<Absence> absences = new ArrayList<>();
 
     public Child(String childName, Center center) {
         this.center = center;
@@ -37,7 +41,7 @@ public class Child {
 
     public void addCommuteTime(CommuteTimes newCommuteTime) {
         this.commuteTimes.add(newCommuteTime);
-        if(newCommuteTime.getChild() == null) {
+        if(newCommuteTime.getChild() != this) {
             newCommuteTime.setChild(this);
         }
     }

@@ -190,7 +190,12 @@ public class AbsServiceImpl implements AbsService {
     }
 
     @Override
+    @Transactional
     public AttendanceDTOs.AbsenceDTO registerAbsence(Long childId, LocalDate startDate, LocalDate endDate, String memo) {
+        // 날짜 유효성 검증 추가
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("시작일이 종료일보다 늦을 수 없습니다.");
+        }
         Child child = findChildById(childId);
         Absence absence = new Absence(child, startDate, endDate, memo);
         absence = absenceRepository.save(absence);
