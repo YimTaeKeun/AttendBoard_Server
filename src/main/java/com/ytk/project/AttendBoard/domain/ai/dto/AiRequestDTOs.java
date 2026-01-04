@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.domain.ai.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
 
 import java.time.LocalDate;
@@ -16,6 +17,24 @@ public class AiRequestDTOs {
     public record SearchChildByIdDto(
             @JsonPropertyDescription("Child 인스턴스의 id (pk) 값입니다.")
             Long childId
+    ){}
+
+    public record CheckInOutDto(
+            @JsonPropertyDescription("Child 인스턴스의 id (pk) 값입니다.")
+            Long childId,
+            @JsonPropertyDescription("조회 대상 날짜를 의미합니다. 오늘 날짜 조회인 경우 null 값이 들어갈 수 있지만, 그 외의 날인 경우 반드시 날짜 값을 넣어줘야합니다.")
+            LocalDate date
+    ){}
+
+    public record RegisterCheckInOutDto(
+            @JsonPropertyDescription("Child 인스턴스의 id (pk) 값입니다.")
+            Long childId,
+            @JsonPropertyDescription("임시 등하원 시간을 등록/수정할 날짜입니다.")
+            LocalDate date,
+            @JsonPropertyDescription("등원(CHECKIN)/하원(CHECKOUT)을 의미합니다. Enum 타입입니다.")
+            CheckInOutType type,
+            @JsonPropertyDescription("임시 등하원 시간을 등록/수정할 시간입니다.")
+            LocalTime time
     ){}
 
     public record RegisterChildDto(
@@ -50,5 +69,11 @@ public class AiRequestDTOs {
     public record DeleteAbsence(
             @JsonPropertyDescription("삭제하고자 하는 Absence 엔티티의 Id를 의미합니다.")
             Long absenceId
+    ){}
+
+
+    public record DeleteFlexibleCommuteDTO(
+            @JsonPropertyDescription("TodayCheckInOut 엔티티의 pk이며, 'searchFlexibleCommuteInfo' 툴을 통해 나온 todayCheckInOutId를 사용합니다.")
+            Long todayCheckInOutId
     ){}
 }

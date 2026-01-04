@@ -1,12 +1,14 @@
 package com.ytk.project.AttendBoard.domain.attendance.repository;
 
 import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import javax.swing.text.html.Option;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -28,10 +30,12 @@ public interface TodayCheckInOutRepository extends JpaRepository<TodayCheckInOut
 
     @Query("SELECT t FROM TodayCheckInOut t " +
             "WHERE t.checkDate = CURRENT_DATE " +
-            "AND t.child.center.id = :centerId " +
             "AND t.child.id = :childId " +
             "AND t.checkInOutType = :checkInOutType")
-    Optional<TodayCheckInOut> findTodayFluentScheduleByChildId(@Param("centerId") Long centerId,
-                                                               @Param("childId") Long childId,
+    Optional<TodayCheckInOut> findTodayFluentScheduleByChildId(@Param("childId") Long childId,
                                                                @Param("checkInOutType") CheckInOutType checkInOutType);
+
+    List<TodayCheckInOut> findAllByCheckDateIsAndChild_Id(LocalDate checkDate, Long childId);
+
+    TodayCheckInOut findByCheckDateAndChild_IdAndCheckInOutType(LocalDate checkDate, Long childId, CheckInOutType checkInOutType);
 }

@@ -3,7 +3,9 @@ package com.ytk.project.AttendBoard.domain.attendance.entity;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -11,6 +13,7 @@ import java.time.LocalTime;
 @Entity
 @Getter
 @Setter
+@NoArgsConstructor
 public class TodayCheckInOut {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,4 +33,15 @@ public class TodayCheckInOut {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "child_id")
     private Child child;
+
+    public TodayCheckInOut(Child child){
+        this.child = child;
+    }
+
+    public TodayCheckInOut(Child child, CheckInOutType checkInOutType, LocalDate checkDate, LocalTime checkTime) {
+        this.child = child;
+        this.checkInOutType = checkInOutType;
+        this.checkDate = checkDate;
+        this.checkTime = checkTime;
+    }
 }

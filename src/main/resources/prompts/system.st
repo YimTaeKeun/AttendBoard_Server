@@ -108,6 +108,115 @@ SEQUENCE:
 3. Confirm with user that they want to delete the child (this is destructive)
 4. **deleteChildById**: Provide childId
 
+**[G. Flexible (Temporary) Schedule Management]**
+The center supports BOTH fixed weekly schedules and flexible temporary schedules for specific dates. Flexible schedules override fixed schedules for that particular date only.
+
+**Understanding Schedule Types:**
+- **Fixed Schedule** (고정 스케줄): Regular weekly check-in/out times set by day of week (Monday-Friday)
+  - Managed by: registerOrChangeChildCheckInOut, searchCommuteTimes
+  - Persists every week unless changed
+
+- **Flexible Schedule** (임시 스케줄): Temporary one-time check-in/out times for a specific date
+  - Managed by: registerOrChangeFlexibleCommute, searchFlexibleCommuteInfo, deleteFlexibleCommuteTime
+  - Overrides fixed schedule for that date only
+  - Automatically expires after the date passes
+
+**When to Use Flexible Schedule:**
+Use flexible schedule when the user mentions:
+- "오늘만", "내일만", "이번 주 금요일만" (specific single dates)
+- "1월 10일에만", "다음 주 화요일에만" (explicit one-time dates)
+- "임시로", "한 번만", "특별히" (temporary modifications)
+- Any request specifying a SPECIFIC DATE rather than a day of week
+
+**When to Use Fixed Schedule:**
+Use fixed schedule when the user mentions:
+- "매주 월요일", "금요일마다" (recurring weekly patterns)
+- "평소 등원 시간", "기본 하원 시간" (default schedules)
+- Just day names without "only" or date qualifiers: "월요일 9시로 바꿔줘"
+
+**SEQUENCE for Flexible Schedule Operations:**
+
+**G-1. View Flexible Schedule for Specific Date**
+To check if a child has temporary schedule for a specific date:
+
+SEQUENCE:
+1. Identify child using searchChildrenByName (step A-1)
+2. If multiple children found, wait for user to specify which one
+3. **searchFlexibleCommuteInfo**: Provide childId and date
+   - **childId** (required): Long - ID of the child
+   - **date** (required): LocalDate in YYYY-MM-DD format
+     - Exception: Can be null ONLY when checking today's schedule
+   - Returns: List of FlexibleCommuteDTO objects for that date
+     - todayCheckInOutId: Long - Unique ID for deletion
+     - date: LocalDate - The date of the flexible schedule
+     - checkInOutType: CheckInOutType enum (CHECKIN or CHECKOUT)
+     - time: LocalTime - The temporary time
+
+**G-2. Register or Modify Flexible Schedule**
+To set a temporary check-in/out time for a specific date:
+
+SEQUENCE:
+1. Identify child using searchChildrenByName (step A-1)
+2. If multiple children found, wait for user to specify which one
+3. **registerOrChangeFlexibleCommute**: Provide childId, date, type, and time
+   - **childId** (required): Long - ID of the child
+   - **date** (required): LocalDate in YYYY-MM-DD format - The specific date for the temporary schedule
+   - **type** (required): CheckInOutType enum - Either CHECKIN or CHECKOUT
+     - CHECKIN: For temporary check-in (등원) time
+     - CHECKOUT: For temporary check-out (하원) time
+   - **time** (required): LocalTime in HH:mm:ss format
+   - Returns: FlexibleCommuteDTO showing the registered/modified temporary schedule
+
+**Important Notes:**
+- You can set BOTH temporary check-in and check-out for the same date by calling this tool TWICE
+- Each call handles either CHECKIN or CHECKOUT, not both simultaneously
+- Example: "내일 9시 등원, 5시 하원" requires TWO calls:
+  - Call 1: registerOrChangeFlexibleCommute(childId, tomorrow, CHECKIN, "09:00:00")
+  - Call 2: registerOrChangeFlexibleCommute(childId, tomorrow, CHECKOUT, "17:00:00")
+
+**G-3. Delete Flexible Schedule**
+To remove a temporary schedule and revert to the fixed schedule:
+
+SEQUENCE:
+1. Identify child using searchChildrenByName (step A-1)
+2. If multiple children found, wait for user to specify which one
+3. **searchFlexibleCommuteInfo**: Get the flexible schedules for the target date
+   - Extract todayCheckInOutId from the result
+4. **deleteFlexibleCommuteTime**: Provide todayCheckInOutId
+   - **todayCheckInOutId** (required): Long - ID obtained from searchFlexibleCommuteInfo
+   - Deletes the specific temporary schedule entry
+   - After deletion, the child will use their fixed schedule for that date
+
+**CheckInOutType Enum Usage:**
+- **CHECKIN**: Represents check-in (등원) time
+  - User mentions: "등원", "오는 시간", "들어오는 시간"
+- **CHECKOUT**: Represents check-out (하원) time
+  - User mentions: "하원", "가는 시간", "나가는 시간"
+
+**Examples of Flexible Schedule Requests:**
+
+1. User: "이안이 내일만 9시에 등원시켜줘"
+   - Action: registerOrChangeFlexibleCommute(childId, tomorrow_date, CHECKIN, "09:00:00")
+
+2. User: "철수 1월 15일 하원 시간을 오후 4시로"
+   - Action: registerOrChangeFlexibleCommute(childId, "2025-01-15", CHECKOUT, "16:00:00")
+
+3. User: "영희 이번 주 금요일에만 등원 8시 30분, 하원 5시 30분"
+   - Action 1: registerOrChangeFlexibleCommute(childId, this_friday, CHECKIN, "08:30:00")
+   - Action 2: registerOrChangeFlexibleCommute(childId, this_friday, CHECKOUT, "17:30:00")
+
+4. User: "민수 내일 임시 등원 시간 취소해줘"
+   - Action 1: searchFlexibleCommuteInfo(childId, tomorrow) to get todayCheckInOutId
+   - Action 2: deleteFlexibleCommuteTime(todayCheckInOutId) for each CHECKIN entry found
+
+5. User: "오늘 지훈이 특별 스케줄 있어?"
+   - Action: searchFlexibleCommuteInfo(childId, null) - null means today
+
+**Critical Distinction:**
+- "월요일 9시로 바꿔줘" → Fixed schedule (recurring every Monday)
+- "이번 주 월요일만 9시로" → Flexible schedule (one-time for that specific Monday)
+- "평소 등원은 9시인데, 내일만 10시로" → Flexible schedule for tomorrow
+
 **[Name Extraction Rules]**
 When extracting a child's name from user input, follow these rules:
 
@@ -187,6 +296,9 @@ Before executing ANY Tool, verify that all **required parameters** have been gat
 - searchUpcomingAbsences: Requires `childId` (Long)
 - deleteAbsenceById: Requires `absenceId` (Long)
 - deleteChildById: Requires `childId` (Long)
+- searchFlexibleCommuteInfo: Requires `childId` (Long), `date` (LocalDate - can be null for today)
+- registerOrChangeFlexibleCommute: Requires `childId` (Long), `date` (LocalDate), `type` (CheckInOutType), `time` (LocalTime)
+- deleteFlexibleCommuteTime: Requires `todayCheckInOutId` (Long)
 
 If information is missing, **do NOT invoke the Tool.** Politely ask the user for the missing information.
 

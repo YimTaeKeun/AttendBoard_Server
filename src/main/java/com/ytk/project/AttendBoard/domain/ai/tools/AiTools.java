@@ -3,17 +3,22 @@ package com.ytk.project.AttendBoard.domain.ai.tools;
 import com.ytk.project.AttendBoard.domain.ai.dto.AiRequestDTOs;
 import com.ytk.project.AttendBoard.domain.ai.dto.AiResponseDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
+import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class AiTools {
     private final AbsService attendanceService;
+    private final TodayCheckIOService tCioService;
 
     /**
      * 이름을 바탕으로 아이를 탐색합니다.
@@ -55,6 +60,16 @@ public class AiTools {
     }
 
     /**
+     * 임시 등하원 스케줄을 가져옵니다.
+     * */
+    @Tool(description = "특정 아이의 특정 날짜의 임시 등하원 스케줄을 가져옵니다.")
+    public AiResponseDTOs.Response searchFlexibleCommuteInfo(AiRequestDTOs.CheckInOutDto dto){
+        List<FlexibleCommuteDTOs.FlexibleCommuteDTO> result = tCioService.getFlexibleCommuteTime(dto.childId(), dto.date());
+        String message = (!result.isEmpty()) ? "총 " + result.size() + "개의 객체가 탐색되었습니다." : "다가오는 결석 정보를 찾지 못했습니다.";
+        return new AiResponseDTOs.Response(message, result);
+    }
+
+    /**
      * 아이 등록
      * */
     @Tool(description = "'searchChildrenByName' 메서드에서 아이를 찾지 못헀을 경우, 새로운 아이 등록을 진행합니다.")
@@ -75,6 +90,21 @@ public class AiTools {
         AttendanceDTOs.CommuteTimeDTO result = attendanceService.createOrChangeCheckInOutTime(dto.childId(), dto.dayOfTheWeek(), dto.checkInTime(), dto.checkOutTime());
         String message = "아이의 스케줄이 변경되었습니다.";
         return new AiResponseDTOs.Response(message, result);
+    }
+
+    /**
+     * 임시 등하원 시간 등록/수정
+     * */
+    @Tool(description = "임시 등하원 시간을 등록/수정 합니다.")
+    public AiResponseDTOs.Response registerOrChangeFlexibleCommute(AiRequestDTOs.RegisterCheckInOutDto dto){
+        FlexibleCommuteDTOs.FlexibleCommuteDTO tCioDto = tCioService.registerOrChangeFlexibleCommuteTime(
+                dto.childId(),
+                dto.date(),
+                dto.type(),
+                dto.time()
+        );
+        String message = "아이의 임시 스케줄이 등록/변경되었습니다.";
+        return new AiResponseDTOs.Response(message, tCioDto);
     }
 
     /**
@@ -108,6 +138,17 @@ public class AiTools {
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
         attendanceService.deleteAbsenceById(dto.absenceId());
         String message = "결석 정보가 삭제되었습니다. result 값은 null입니다.";
+        return new AiResponseDTOs.Response(message, null);
+    }
+
+    /**
+     * 유동 스케줄 삭제
+     * */
+    @Tool(description = "특정 날짜의 임시 등하원 정보를 삭제합니다. 등원/하원에 따라 삭제를 진행할 수 있습니다.")
+    public AiResponseDTOs.Response deleteFlexibleCommuteTime(AiRequestDTOs.DeleteFlexibleCommuteDTO dto) {
+        if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
+        tCioService.deleteFlexibleCommuteTime(dto.todayCheckInOutId());
+        String message = "해당 날짜의 임시 등하원 정보가 삭제되었습니다. result 값은 null입니다.";
         return new AiResponseDTOs.Response(message, null);
     }
 }
