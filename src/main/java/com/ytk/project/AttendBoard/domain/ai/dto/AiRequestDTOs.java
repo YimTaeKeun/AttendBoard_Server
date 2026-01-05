@@ -19,6 +19,11 @@ public class AiRequestDTOs {
             Long childId
     ){}
 
+    public record SearchMidScheduleDto(
+            @JsonPropertyDescription("Child 인스턴스의 id (pk) 값입니다.")
+            Long childId
+    ){}
+
     public record CheckInOutDto(
             @JsonPropertyDescription("Child 인스턴스의 id (pk) 값입니다.")
             Long childId,
@@ -66,6 +71,26 @@ public class AiRequestDTOs {
             String memo
     ){}
 
+    public record RegisterMidScheduleDto(
+            @JsonPropertyDescription("등록하고자 하는 Child 인스턴스의 id (pk) 값입니다.")
+            Long childId,
+            @JsonPropertyDescription("등록하고자 하는 요일 정보를 의미합니다.")
+            DayOfTheWeek dayOfTheWeek,
+            @JsonPropertyDescription("중간 스케줄 시작 시간입니다. 학원 등의 이유로 일시적으로 센터 밖으로 벗어나는 시간을 의미합니다.")
+            LocalTime fixedScheduleStartTime,
+            @JsonPropertyDescription("중간 스케줄을 마치고 재등원하는 시간입니다.")
+            LocalTime fixedScheduleEndTime
+    ){}
+
+    public record ChangeMidScheduleDto(
+            @JsonPropertyDescription("변경하고자 하는 MidSchedule 인스턴스의 id (pk) 값입니다.")
+            Long MidScheduleId,
+            @JsonPropertyDescription("중간 스케줄 시작 시간입니다. 학원 등의 이유로 일시적으로 센터 밖으로 벗어나는 시간을 의미합니다.")
+            LocalTime fixedScheduleStartTime,
+            @JsonPropertyDescription("중간 스케줄을 마치고 재등원하는 시간입니다.")
+            LocalTime fixedScheduleEndTime
+    ){}
+
     public record DeleteAbsence(
             @JsonPropertyDescription("삭제하고자 하는 Absence 엔티티의 Id를 의미합니다.")
             Long absenceId
@@ -75,5 +100,10 @@ public class AiRequestDTOs {
     public record DeleteFlexibleCommuteDTO(
             @JsonPropertyDescription("TodayCheckInOut 엔티티의 pk이며, 'searchFlexibleCommuteInfo' 툴을 통해 나온 todayCheckInOutId를 사용합니다.")
             Long todayCheckInOutId
+    ){}
+
+    public record DeleteMidScheduleDTO(
+            @JsonPropertyDescription("삭제하고자 하는 MidSchedule 인스턴스의 id (pk) 값입니다.")
+            Long MidScheduleId
     ){}
 }

@@ -1,0 +1,19 @@
+package com.ytk.project.AttendBoard.domain.attendance.dto;
+
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
+
+import java.time.LocalTime;
+
+public class MidScheduleDTOs {
+    public record MidScheduleDTO(
+            @JsonPropertyDescription("조회된 아이에 관한 정보입니다.")
+            AttendanceDTOs.ChildDTO childDTO,
+            @JsonPropertyDescription("조회된 MidSchedule 엔티티의 id (pk)값입니다.")
+            Long midScheduleId,
+            @JsonPropertyDescription("중간 스케줄 시작 시간을 의미합니다.")
+            LocalTime fixedScheduleStartTime,
+            @JsonPropertyDescription("중간 스케줄 마무리 뒤, 센터로 재등원 하는 시간을 의미합니다.")
+            LocalTime fixedScheduleEndTime
+    ){}
+}

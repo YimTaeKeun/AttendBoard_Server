@@ -22,6 +22,11 @@ public interface AbsService {
     List<AttendanceDTOs.ChildDTO> searchChildrenByName(String name);
 
     /**
+     * 아이 id를 바탕으로 Child 엔티티를 찾아냅니다.
+     * */
+    AttendanceDTOs.ChildDTO findById(Long id);
+
+    /**
      * 특정 아이의 등하원 스케줄을 조회합니다.
      * */
     AttendanceDTOs.CommuteTimeDTO searchCommuteTimes(Long childId);

@@ -34,9 +34,6 @@ public class AbsServiceImpl implements AbsService {
     // 아이들 리포지토리 (& 고정 스케줄)
     private final ChildRepository childRepository;
 
-    // 중간 스케쥴 리포지토리 (재등원 스케줄)
-    private final ScheduleRepository scheduleRepository;
-
     // 오늘 변동 스케줄 리포지토리
     private final TodayCheckInOutRepository todayCheckInOutRepository;
 
@@ -53,6 +50,13 @@ public class AbsServiceImpl implements AbsService {
                         child.getChildName()
                 )
         ).toList();
+    }
+
+    @Override
+    public AttendanceDTOs.ChildDTO findById(Long id) {
+        Child child = findChildById(id);
+
+        return new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName());
     }
 
     @Override
