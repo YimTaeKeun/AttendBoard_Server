@@ -55,10 +55,10 @@ public interface AbsenceRepository extends JpaRepository<Absence,Long> {
      * startDate 혹은 endDate와 겹치는 결석 객체를 가져옵니다.
      * */
     @Query("SELECT a from Absence AS a " +
-            "WHERE a.endDate >= :sDate " +
-            "AND a.startDate <= :sDate " +
-            "AND a.endDate >= :eDate " +
-            "AND a.startDate <= :eDate " +
+            "WHERE ((a.endDate >= :sDate " +
+            "AND a.startDate <= :sDate) " +
+            "OR (a.endDate >= :eDate " +
+            "AND a.startDate <= :eDate)) " +
             "AND a.child.id = :childId")
     Optional<Absence> findModifiableAbsence(LocalDate sDate, LocalDate eDate, Long childId);
 }
