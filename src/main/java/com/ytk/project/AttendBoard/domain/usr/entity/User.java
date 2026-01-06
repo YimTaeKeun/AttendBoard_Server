@@ -32,6 +32,21 @@ public class User {
     @JoinColumn(name = "center_id")
     private Center center;
 
+
+    public boolean isAdmin() {
+        return role == UserRole.ADMIN || role == UserRole.ADMIN_TEACHER;
+    }
+
+    public boolean isTeacher() {
+        return role == UserRole.TEACHER
+                || role == UserRole.CENTER_DIRECTOR
+                || role == UserRole.ADMIN_TEACHER;
+    }
+
+    public boolean isCenterDirector() {
+        return role == UserRole.CENTER_DIRECTOR;
+    }
+
     public User(
         UserRole role,
         String username,
