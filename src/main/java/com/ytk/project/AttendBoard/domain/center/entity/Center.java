@@ -4,11 +4,13 @@ import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Entity
 @Getter
+@NoArgsConstructor
 public class Center {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,4 +27,9 @@ public class Center {
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "center")
     private List<User> admins;
+
+    public Center(String centerName, String centerAddress) {
+        this.centerName = centerName;
+        this.centerAddress = centerAddress;
+    }
 }

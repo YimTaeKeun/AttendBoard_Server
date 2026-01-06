@@ -20,6 +20,6 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String id) throws UsernameNotFoundException {
         User target = userRepository.findById(Long.parseLong(id))
                 .orElseThrow(() -> new UsernameNotFoundException("NOT FOUND"));
-        return new CustomUserDetails(String.valueOf(target.getId()), target.getUsername());
+        return new CustomUserDetails(String.valueOf(target.getId()), target.getUsername(), target.getCenter());
     }
 }
