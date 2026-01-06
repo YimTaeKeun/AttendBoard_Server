@@ -3,11 +3,17 @@ package com.ytk.project.AttendBoard.domain.ai.dto;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class AiRequestDTOs {
+
+    public record ControllerDTO(
+            @Schema(description = "클라이언트 메시지가 이 곳에 들어값니다.")
+            String message
+    ){}
 
     public record SearchChildrenByNameDto(
             @JsonPropertyDescription("찾고자 하는 아이 이름을 의미합니다.")
