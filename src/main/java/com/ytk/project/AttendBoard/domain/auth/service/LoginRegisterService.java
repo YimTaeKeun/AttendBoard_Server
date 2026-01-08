@@ -23,6 +23,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Slf4j
 public class LoginRegisterService {
+    // 최초 가입 시 기본 권한
+    private final UserRole DEFAULT_USER_ROLE = UserRole.CUSTOMER;
     private final Map<String, SocialLoginRegister> socialServices;
     private final UserRepository userRepository;
     private final UserService userService;
@@ -92,7 +94,7 @@ public class LoginRegisterService {
                             // 회원가입을 진행합니다.
                             return userService.save(
                                     new UserDTOs.SaveUserDTO(
-                                            UserRole.TEACHER, // 기본값은 Teacher
+                                            DEFAULT_USER_ROLE,
                                             response.userName(),
                                             response.socialUniqueId(),
                                             providerName
