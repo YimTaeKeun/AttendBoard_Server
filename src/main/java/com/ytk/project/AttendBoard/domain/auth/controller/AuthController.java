@@ -3,6 +3,7 @@ package com.ytk.project.AttendBoard.domain.auth.controller;
 import com.ytk.project.AttendBoard.domain.auth.dto.AuthDTOs;
 import com.ytk.project.AttendBoard.domain.auth.service.LoginRegisterService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,19 +18,29 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final LoginRegisterService service;
 
-    @Operation(description = "사용자 로그인/회원가입을 처리합니다.")
+    @Operation(
+            summary = "로그인/회원가입",
+            description = "사용자 로그인/회원가입을 처리합니다."
+    )
     @PostMapping("/login")
     public ResponseEntity<AuthDTOs.AuthResponse> loginOrRegister(@RequestBody AuthDTOs.SocialLoginRequest dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.loginOrRegister(dto));
     }
 
-    @Operation(description = "사용자 토큰을 리프레시 합니다.")
+    @SecurityRequirements
+    @Operation(
+            summary = "토큰 리프레시",
+            description = "사용자 토큰을 리프레시 합니다."
+    )
     @PostMapping("/refresh")
     public ResponseEntity<AuthDTOs.AuthResponse> refresh(@RequestBody AuthDTOs.RefreshRequestDto dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.refreshToken(dto.refreshToken()));
     }
 
-    @Operation(description = "사용자 로그아웃을 처리위해 리프레시 토큰을 만료시킵니다.")
+    @Operation(
+            summary = "로그아웃 (토큰 만료)",
+            description = "사용자 로그아웃을 처리위해 리프레시 토큰을 만료시킵니다."
+    )
     @PostMapping("/logout")
     public ResponseEntity<?> logout(@RequestBody AuthDTOs.LogoutRequestDto dto){
         service.logout(dto.refreshToken());

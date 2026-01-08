@@ -1,0 +1,67 @@
+package com.ytk.project.AttendBoard.domain.usr.controller;
+
+import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
+import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/user")
+public class UserController {
+    private final UserService userService;
+
+    @Operation(
+            summary = "현재 로그인 된 사용자 정보 가져오기",
+            description = "현재 로그인 된 사용자 정보를 가져옵니다. AccessToken은 필수입니다."
+    )
+    @GetMapping("/me")
+    public ResponseEntity<UserDTOs.UserServiceResponse> getLoginUser(){
+        UserDTOs.UserServiceResponse loginUser = userService.getLoginUser();
+        return ResponseEntity.ok(loginUser);
+    }
+
+    @Operation(
+            summary = "관리자에 의한 유저 권한 변경",
+            description = "유저 권한을 변경합니다. 관리자 이상의 권한을 가진 사람만 API 접근 가능합니다."
+    )
+    @PutMapping("/change-role")
+    public ResponseEntity<UserDTOs.ResponseUserDTO> changeUserRole(@RequestBody UserDTOs.ChangeUserRoleDTO dto){
+        UserDTOs.ResponseUserDTO response = userService.changeRole(dto.userId(), dto.role());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "유저 소속 센터 등록/변경",
+            description = "유저가 소속된 센터를 등록/변경 합니다. 소속 센터 변경 시 관리자의 승인이 필요합니다."
+    )
+    @PostMapping("/center")
+    public ResponseEntity<UserDTOs.ResponseUserDTO> uploadCenterInfo(@RequestBody UserDTOs.RegisterCenterDTO dto){
+        UserDTOs.ResponseUserDTO response = userService.registerOrChangeCenter(dto.centerId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "ADMIN에 의한 강제 사용자 삭제",
+            description = "사용자를 삭제합니다. 관리자 이상의 권한을 가진 사람만 API 접근 가능합니다."
+    )
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable Long userId){
+        userService.deleteUser(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "본인 회원탈퇴",
+            description = "현재 로그인 된 유저를 삭제 처리합니다."
+    )
+    @DeleteMapping("/me")
+    public ResponseEntity<?> deleteMe(){
+        userService.deleteUser();
+        return ResponseEntity.noContent().build();
+    }
+
+}

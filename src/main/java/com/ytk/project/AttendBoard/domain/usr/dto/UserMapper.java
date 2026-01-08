@@ -1,13 +1,12 @@
 package com.ytk.project.AttendBoard.domain.usr.dto;
 
-import com.ytk.project.AttendBoard.domain.auth.dto.AuthDTOs;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
-    public UserDTOs.responseUserDTO toResponseDto(User user) {
-        return UserDTOs.responseUserDTO.builder()
+    public UserDTOs.ResponseUserDTO toResponseDto(User user) {
+        return UserDTOs.ResponseUserDTO.builder()
                 .userId(user.getId())
                 .registerService(user.getRegisterService())
                 .username(user.getUsername())
@@ -26,7 +25,7 @@ public class UserMapper {
                 .build();
     }
 
-    public User toEntity(UserDTOs.saveUserDTO dto) {
+    public User toEntity(UserDTOs.SaveUserDTO dto) {
         return new User(
                 dto.role(),
                 dto.username(),

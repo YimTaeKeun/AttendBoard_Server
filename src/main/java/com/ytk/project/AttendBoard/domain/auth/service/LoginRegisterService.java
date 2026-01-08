@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -92,7 +91,7 @@ public class LoginRegisterService {
                         () -> {
                             // 회원가입을 진행합니다.
                             return userService.save(
-                                    new UserDTOs.saveUserDTO(
+                                    new UserDTOs.SaveUserDTO(
                                             UserRole.TEACHER, // 기본값은 Teacher
                                             response.userName(),
                                             response.socialUniqueId(),

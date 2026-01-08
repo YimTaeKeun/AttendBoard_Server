@@ -24,7 +24,10 @@ public class AiController {
      * @return AI의 응답 메시지 (String)
      */
     @PostMapping
-    @Operation(description = "AI 채팅을 지원하는 엔드포인트 입니다. 해당 엔드포인트를 통해 아이들 정보를 관리할 수 있습니다.")
+    @Operation(
+            summary = "ai 채팅",
+            description = "AI 채팅을 지원하는 엔드포인트 입니다. 해당 엔드포인트를 통해 아이들 정보를 관리할 수 있습니다."
+    )
     public String chat(@RequestBody AiRequestDTOs.ControllerDTO dto,
                        @RequestHeader(value = "ConversationId", required = false) String conversationId) {
         String userMessage = dto.message();

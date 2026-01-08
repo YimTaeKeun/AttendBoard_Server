@@ -34,9 +34,6 @@ public class AbsServiceImpl implements AbsService {
     // 아이들 리포지토리 (& 고정 스케줄)
     private final ChildRepository childRepository;
 
-    // 오늘 변동 스케줄 리포지토리
-    private final TodayCheckInOutRepository todayCheckInOutRepository;
-
     @Override
     public List<AttendanceDTOs.ChildDTO> searchChildrenByName(String name) {
         Center center = getCenter();
