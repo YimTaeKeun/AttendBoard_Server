@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.domain.usr.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.ytk.project.AttendBoard.domain.center.dto.CenterDTOs;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,7 +18,13 @@ public class UserDTOs {
             String username,
             String socialUniqueId,
             String registerService,
-            Center center
+            UserCenterDTO centerInfo
+    ){}
+
+    @Builder
+    public record UserCenterDTO(
+            Long id,
+            String centerName
     ){}
 
     public record SaveUserDTO(
@@ -37,7 +44,7 @@ public class UserDTOs {
             UserRole role,
             String username,
             String registerService,
-            String centerName // 소속된 센터 이름
+            UserCenterDTO centerInfo
     ){}
 
     public record ChangeUserRoleDTO(
