@@ -2,6 +2,7 @@ package com.ytk.project.AttendBoard.global.exception.controller;
 
 import com.ytk.project.AttendBoard.global.exception.UnexpectedCustomException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,6 +17,7 @@ import java.util.List;
  * */
 @RestControllerAdvice
 @RequiredArgsConstructor
+@Slf4j
 public class CustomExceptionController {
     private final Environment environment;
 

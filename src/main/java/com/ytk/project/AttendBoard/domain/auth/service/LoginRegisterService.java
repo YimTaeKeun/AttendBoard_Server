@@ -50,7 +50,12 @@ public class LoginRegisterService {
         String accessToken = tokenManager.issueAccessToken(dto);
         String refreshToken = tokenManager.issueRefreshToken(dto);
         return new AuthDTOs.AuthResponse(
-                new AuthDTOs.TokenResponse(accessToken, refreshToken)
+                new AuthDTOs.TokenResponse(accessToken, refreshToken),
+                new AuthDTOs.UserResponse(
+                        dto.id(),
+                        dto.username(),
+                        dto.role()
+                )
         );
     }
 
@@ -77,7 +82,12 @@ public class LoginRegisterService {
         String accessTokenString = tokenManager.issueAccessToken(userDTO);
         String refreshTokenString = tokenManager.issueRefreshToken(userDTO);
         return new AuthDTOs.AuthResponse(
-                new AuthDTOs.TokenResponse(accessTokenString, refreshTokenString)
+                new AuthDTOs.TokenResponse(accessTokenString, refreshTokenString),
+                new AuthDTOs.UserResponse(
+                        userDTO.id(),
+                        userDTO.username(),
+                        userDTO.role()
+                )
         );
     }
 
@@ -92,6 +102,7 @@ public class LoginRegisterService {
                 .orElseGet(
                         () -> {
                             // 회원가입을 진행합니다.
+                            log.debug("회원가입 진행....");
                             return userService.save(
                                     new UserDTOs.SaveUserDTO(
                                             DEFAULT_USER_ROLE,

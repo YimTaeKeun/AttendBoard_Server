@@ -20,7 +20,7 @@ public class AuthDTOs {
     ) {}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record AuthResponse(TokenResponse token) {}
+    public record AuthResponse(TokenResponse token, UserResponse userInfo) {}
 
     public record LogoutRequestDto(
             @Schema(description = "로그아웃을 위해 현재 가지고 있는 리프레시 토큰이 필요합니다.")
@@ -46,7 +46,7 @@ public class AuthDTOs {
      * 사용자에게 표시할 떄 사용하는 DTO입니다.
      * */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private record UserResponse(
+    public record UserResponse(
             @Schema(description = "사용자의 아이디 입니다.")
             Long userId,
             @Schema(description = "사용자의 이름을 의미합니다.")

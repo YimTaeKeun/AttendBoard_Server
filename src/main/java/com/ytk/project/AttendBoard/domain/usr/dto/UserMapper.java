@@ -34,10 +34,11 @@ public class UserMapper {
                 .username(user.getUsername())
                 .registerService(user.getRegisterService())
                 .socialUniqueId(user.getSocialUniqueId())
-                .centerInfo(UserDTOs.UserCenterDTO.builder()
+                .centerInfo((center != null) ? UserDTOs.UserCenterDTO.builder()
                         .id(center.getId())
                         .centerName(center.getCenterName())
-                        .build())
+                        .build() : null
+                )
                 .build();
     }
 
