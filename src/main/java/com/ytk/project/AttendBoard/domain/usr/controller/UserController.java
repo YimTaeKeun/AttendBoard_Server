@@ -3,6 +3,7 @@ package com.ytk.project.AttendBoard.domain.usr.controller;
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/user")
+@Tag(name = "유저", description = "유저와 관련된 모든 API")
 public class UserController {
     private final UserService userService;
 

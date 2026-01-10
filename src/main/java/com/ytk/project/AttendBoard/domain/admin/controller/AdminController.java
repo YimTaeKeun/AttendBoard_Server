@@ -5,6 +5,7 @@ import com.ytk.project.AttendBoard.domain.admin.service.AdminService;
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/admin")
+@Tag(name = "관리자 API", description = "관리자와 관련된 API")
 public class AdminController {
     private final AdminService adminService;
 

@@ -4,6 +4,7 @@ import com.ytk.project.AttendBoard.domain.auth.dto.AuthDTOs;
 import com.ytk.project.AttendBoard.domain.auth.service.LoginRegisterService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Tag(name = "로그인/회원가입/토큰 발급", description = "로그인/회원가입/토큰 발급을 처리하는 API입니다.")
 public class AuthController {
     private final LoginRegisterService service;
 
