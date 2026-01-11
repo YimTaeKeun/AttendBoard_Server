@@ -10,5 +10,6 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     // 소셜 아이디와 가입 서비스를 기준으로 유저를 찾아냄
     Optional<User> findBySocialUniqueIdAndRegisterService(String socialUniqueId, String registerService);
+    Optional<User> findBySocialUniqueId(String socialUniqueId);
 
 }

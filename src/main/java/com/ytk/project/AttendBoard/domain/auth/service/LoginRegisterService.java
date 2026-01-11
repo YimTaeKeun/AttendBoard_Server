@@ -98,7 +98,7 @@ public class LoginRegisterService {
     }
 
     private UserDTOs.UserServiceResponse getOrUploadUser(String providerName, AuthDTOs.UserServiceResponse response){
-        User user = userRepository.findBySocialUniqueIdAndRegisterService(response.socialUniqueId(), providerName)
+        User user = userRepository.findBySocialUniqueId(response.socialUniqueId())
                 .orElseGet(
                         () -> {
                             // 회원가입을 진행합니다.
