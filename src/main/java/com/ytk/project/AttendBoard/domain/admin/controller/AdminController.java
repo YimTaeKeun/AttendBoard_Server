@@ -28,7 +28,7 @@ public class AdminController {
     public ResponseEntity<AdminDTOs.ReqMessageResponseDTO> registerRM(
             @RequestBody AdminDTOs.RegisterRMDto dto
     ){
-        AdminDTOs.ReqMessageResponseDTO response = adminService.registerRM(dto.requestType(), dto.userId());
+        AdminDTOs.ReqMessageResponseDTO response = adminService.registerRM(dto.requestType(), dto.userId(), dto.memo());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

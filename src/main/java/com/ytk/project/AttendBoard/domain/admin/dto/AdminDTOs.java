@@ -22,7 +22,9 @@ public class AdminDTOs {
             @Schema(description = "요청 등록 날짜")
             LocalDateTime requestDateTime,
             @Schema(description = "요청 등록/승인/거절 날짜")
-            LocalDateTime lastModifiedDateTime
+            LocalDateTime lastModifiedDateTime,
+            @Schema(description = "추가 메모. nullable")
+            String memo
     ){}
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -46,6 +48,8 @@ public class AdminDTOs {
             @Schema(description = "requestType입니다. CHANGE_ROLE_TO_TEACHER, CHANGE_ROLE_TO_CENTER_DIRECTOR, CHANGE_CENTER_INFO, " +
                     "REGISTER_NEW_CENTER, CHANGE_USER_CENTER 가 있습니다.")
             RequestType requestType,
+            @Schema(description = "추가적인 메모를 할 때 사용합니다. nullable")
+            String memo,
             @Schema(description = "유저 아이디 입니다.")
             Long userId
     ){}

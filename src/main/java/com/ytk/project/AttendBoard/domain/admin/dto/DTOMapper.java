@@ -14,7 +14,8 @@ public class DTOMapper {
                 entity.getRequestType(),
                 entity.getRequestStatus(),
                 entity.getCreatedDate(),
-                entity.getLastModifiedDate()
+                entity.getLastModifiedDate(),
+                entity.getMemo()
         );
     }
 

@@ -32,14 +32,16 @@ public class AdminService {
 
     public AdminDTOs.ReqMessageResponseDTO registerRM(
             RequestType type,
-            Long reqUserId
+            Long reqUserId,
+            String memo
     ){
         User user = userRepo.findById(reqUserId)
                 .orElseThrow(() -> new ObjectNotFoundException("User Not Found"));
         RequestMessage save = reqRepo.save(new RequestMessage(
                 type,
                 user,
-                DEFAULT_STATUS
+                DEFAULT_STATUS,
+                memo
         ));
         return dtoMapper.toRMDto(save);
     }

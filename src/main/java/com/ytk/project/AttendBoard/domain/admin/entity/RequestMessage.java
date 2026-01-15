@@ -34,11 +34,13 @@ public class RequestMessage extends BaseEntity {
     public RequestMessage(
             RequestType requestType,
             User requestUser,
-            RequestStatus requestStatus
+            RequestStatus requestStatus,
+            String memo
     ) {
         this.requestType = requestType;
         this.requestUser = requestUser;
         this.requestStatus = requestStatus;
+        this.memo = memo;
     }
 
 }
