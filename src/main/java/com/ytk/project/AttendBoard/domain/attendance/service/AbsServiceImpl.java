@@ -227,7 +227,7 @@ public class AbsServiceImpl implements AbsService {
     @Override
     public List<AttendanceDTOs.CommuteTimeDTO> findAllChildrenDetailByCenter() {
         Center center = getCenter();
-        List<AttendanceDTOs.CommuteTimeDTO> list = childRepository.findAllByCenter_Id(center.getId()).stream().map(
+        List<AttendanceDTOs.CommuteTimeDTO> list = childRepository.findAllChildWithCommuteTimes(center.getId()).stream().map(
                 child -> new AttendanceDTOs.CommuteTimeDTO(
                         new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName()),
                         child.getCommuteTimes().stream().map(
