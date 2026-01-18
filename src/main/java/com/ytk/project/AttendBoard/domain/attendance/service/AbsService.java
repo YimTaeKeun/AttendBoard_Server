@@ -53,6 +53,10 @@ public interface AbsService {
      * */
     AttendanceDTOs.AbsenceDTO findAbsenceByDate(Long childId, LocalDate startDate, LocalDate endDate);
 
+    /**
+     * 아이들 상세 정보를 가져옵니다. AI 채팅에 사용되지 않습니다.
+     * */
+    List<AttendanceDTOs.CommuteTimeDTO> findAllChildrenDetailByCenter();
 
 
     /*

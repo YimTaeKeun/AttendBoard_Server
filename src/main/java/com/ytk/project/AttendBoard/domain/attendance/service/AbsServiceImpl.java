@@ -224,7 +224,23 @@ public class AbsServiceImpl implements AbsService {
         absenceRepository.delete(absence);
     }
 
-
+    @Override
+    public List<AttendanceDTOs.CommuteTimeDTO> findAllChildrenDetailByCenter() {
+        Center center = getCenter();
+        List<AttendanceDTOs.CommuteTimeDTO> list = childRepository.findAllByCenter_Id(center.getId()).stream().map(
+                child -> new AttendanceDTOs.CommuteTimeDTO(
+                        new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName()),
+                        child.getCommuteTimes().stream().map(
+                                commuteTimes -> new AttendanceDTOs.DayCommuteTimeDTO(
+                                        commuteTimes.getDayOfTheWeek(),
+                                        commuteTimes.getCheckInTime(),
+                                        commuteTimes.getCheckOutTime()
+                                )
+                        ).toList()
+                )
+        ).toList();
+        return list;
+    }
 
     public Child findChildById(Long childId){
         return childRepository.findById(childId).orElseThrow(() -> new ObjectNotFoundException("NOT FOUND"));

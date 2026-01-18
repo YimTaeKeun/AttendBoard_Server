@@ -15,10 +15,10 @@ public class UserMapper {
                 .role(user.getRole())
                 .registerService(user.getRegisterService())
                 .username(user.getUsername())
-                .centerInfo(UserDTOs.UserCenterDTO.builder()
+                .centerInfo((center != null) ? UserDTOs.UserCenterDTO.builder()
                         .id(center.getId())
                         .centerName(center.getCenterName())
-                        .build())
+                        .build() : null)
                 .build();
     }
 
