@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.global.authentication;
 
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
+import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,6 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String id) throws UsernameNotFoundException {
         User target = userRepository.findById(Long.parseLong(id))
                 .orElseThrow(() -> new UsernameNotFoundException("NOT FOUND"));
-        return new CustomUserDetails(String.valueOf(target.getId()), target.getUsername(), target.getCenter());
+        return new CustomUserDetails(String.valueOf(target.getId()), target.getUsername(), target.getCenter(), target.getRole());
     }
 }

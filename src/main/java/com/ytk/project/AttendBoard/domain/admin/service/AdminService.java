@@ -80,7 +80,7 @@ public class AdminService {
     }
 
     private void validateAdmin(){
-        if(!userService.getAuthenticatedUser().isAdmin()) throw new Forbidden("제 3자에 의한 접근");
+        if(!userService.getAuthenticatedUserDetails().isAdmin()) throw new Forbidden("제 3자에 의한 접근");
     }
 
 }

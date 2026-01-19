@@ -86,7 +86,7 @@ public class CenterService {
 
     // 관리자인지 판단합니다.
     private boolean isAdmin(){
-        return userService.getAuthenticatedUser().isAdmin();
+        return userService.getAuthenticatedUserDetails().isAdmin();
     }
 
 }

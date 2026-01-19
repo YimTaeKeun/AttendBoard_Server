@@ -75,7 +75,6 @@ public class UserService {
     public void deleteUser(Long userId){
         // 타 유저 삭제
         validateAdmin();
-        getAuthenticatedUser();
         if(userRepository.findById(userId).isEmpty()) throw new ObjectNotFoundException("USER NOT FOUND");
         userRepository.deleteById(userId);
     }
@@ -87,7 +86,7 @@ public class UserService {
     }
 
     private void validateAdmin(){
-        if(!getAuthenticatedUser().isAdmin()) throw new Forbidden("허용되지 않은 접근");
+        if(!getAuthenticatedUserDetails().isAdmin()) throw new Forbidden("허용되지 않은 접근");
     }
 
     public UserDTOs.UserServiceResponse getLoginUser(){
@@ -101,5 +100,19 @@ public class UserService {
                 || !(authentication.getPrincipal() instanceof CustomUserDetails)) throw new UnAuthorizedException("Authentication Required");
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         return userRepository.findById(Long.parseLong(userDetails.getId())).orElse(null);
+    }
+
+    public CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if(authentication == null
+                || authentication.getPrincipal() == null
+                || !(authentication.getPrincipal() instanceof CustomUserDetails)) throw new UnAuthorizedException("Authentication Required");
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        return userDetails;
+    }
+
+    public Center getUsersCenter(){
+        CustomUserDetails authenticatedUser = getAuthenticatedUserDetails();
+        return authenticatedUser.getCenter();
     }
 }

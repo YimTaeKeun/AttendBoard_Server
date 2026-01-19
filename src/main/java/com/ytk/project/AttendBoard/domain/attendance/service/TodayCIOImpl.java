@@ -2,6 +2,7 @@ package com.ytk.project.AttendBoard.domain.attendance.service;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
 import com.ytk.project.AttendBoard.domain.attendance.entity.*;
 import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
@@ -24,6 +25,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class TodayCIOImpl implements TodayCheckIOService {
+    private final TCIOMapper mapper;
     private final TodayCheckInOutRepository tCioRepo;
     private final ChildRepository childRepo;
     private final UserService userService;
@@ -34,14 +36,7 @@ public class TodayCIOImpl implements TodayCheckIOService {
         List<TodayCheckInOut> flexibleCommuteTimes = tCioRepo.findAllByCheckDateIsAndChild_Id(date, childId);
         if(flexibleCommuteTimes.isEmpty()) return new ArrayList<>();
 
-        return flexibleCommuteTimes.stream().map(tci ->
-                new FlexibleCommuteDTOs.FlexibleCommuteDTO(
-                        tci.getId(),
-                        tci.getCheckDate(),
-                        tci.getCheckInOutType(),
-                        tci.getCheckTime()
-                )
-        ).toList();
+        return mapper.toDTO(flexibleCommuteTimes);
     }
 
     @Override
@@ -55,12 +50,7 @@ public class TodayCIOImpl implements TodayCheckIOService {
         tCio.setCheckTime(time);
         TodayCheckInOut saved = tCioRepo.save(tCio);// 객체 저장
 
-        return new FlexibleCommuteDTOs.FlexibleCommuteDTO(
-                tCio.getId(),
-                tCio.getCheckDate(),
-                tCio.getCheckInOutType(),
-                tCio.getCheckTime()
-        );
+        return mapper.toDTO(saved);
     }
 
     @Override
@@ -84,7 +74,6 @@ public class TodayCIOImpl implements TodayCheckIOService {
 
     public Center getCenter(){
         // 선생 유저 가져옴
-        User authenticatedUser = userService.getAuthenticatedUser();
-        return authenticatedUser.getCenter();
+        return userService.getUsersCenter();
     }
 }

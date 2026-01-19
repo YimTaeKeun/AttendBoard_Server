@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.domain.attendance.service;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.ChildMapper;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.CommuteTimes;
@@ -9,6 +10,8 @@ import com.ytk.project.AttendBoard.domain.attendance.repository.*;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
+import com.ytk.project.AttendBoard.global.authentication.CustomUserDetailsService;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +25,8 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AbsServiceImpl implements AbsService {
+    // Child 매퍼 클래스
+    private final ChildMapper childMapper;
     // 유저 서비스 (로그인 된 선생과 연관된 센터 특정 위해)
     private final UserService userService;
 
@@ -41,39 +46,19 @@ public class AbsServiceImpl implements AbsService {
                 center.getId(),
                 name
         );
-        return children.stream().map(
-                child -> new AttendanceDTOs.ChildDTO(
-                        child.getId(),
-                        child.getChildName()
-                )
-        ).toList();
+        return childMapper.toChildDto(children);
     }
 
     @Override
     public AttendanceDTOs.ChildDTO findById(Long id) {
         Child child = findChildById(id);
-
-        return new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName());
+        return childMapper.toChildDto(child);
     }
 
     @Override
     public AttendanceDTOs.CommuteTimeDTO searchCommuteTimes(Long childId) {
         Child child = findChildById(childId);
-        AttendanceDTOs.ChildDTO childDTO = new AttendanceDTOs.ChildDTO(
-                child.getId(),
-                child.getChildName()
-        );
-        List<AttendanceDTOs.DayCommuteTimeDTO> list = commuteTimesRepository.findByChild_Id(childId).stream().map(
-                commuteTimes -> new AttendanceDTOs.DayCommuteTimeDTO(
-                        commuteTimes.getDayOfTheWeek(),
-                        commuteTimes.getCheckInTime(),
-                        commuteTimes.getCheckOutTime()
-                )
-        ).toList();
-        return new AttendanceDTOs.CommuteTimeDTO(
-                childDTO,
-                list
-        );
+        return childMapper.toCoMuDto(child);
     }
 
     @Override
@@ -82,62 +67,27 @@ public class AbsServiceImpl implements AbsService {
         List<Child> children =  childRepository.findAllByCenter_Id(
                 center.getId()
         );
-        return children.stream().map(
-                child -> new AttendanceDTOs.ChildDTO(
-                        child.getId(),
-                        child.getChildName()
-                )
-        ).toList();
+        return childMapper.toChildDto(children);
     }
 
     @Override
     public List<AttendanceDTOs.AbsenceDTO> findAllTodayAbsentChildren() {
         List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(getCenter().getId());
-        return absences.stream().map(
-                absence -> {
-                    Child child = absence.getChild();
-                    return new AttendanceDTOs.AbsenceDTO(
-                            child.getId(),
-                            child.getChildName(),
-                            absence.getId(),
-                            absence.getStartDate(),
-                            absence.getEndDate(),
-                            absence.getReason()
-                    );
-                }).toList();
+        return childMapper.toAbsDto(absences);
     }
 
     @Override
     public List<AttendanceDTOs.AbsenceDTO> getChildModifiableAbsenceInfos(Long childId) {
         List<Absence> absences = absenceRepository.findUpcomingAbsences(childId);
-        return absences.stream().map(
-                absence -> {
-                    Child child = absence.getChild();
-                    return new AttendanceDTOs.AbsenceDTO(
-                            child.getId(),
-                            child.getChildName(),
-                            absence.getId(),
-                            absence.getStartDate(),
-                            absence.getEndDate(),
-                            absence.getReason()
-                    );
-                }).toList();
+        return childMapper.toAbsDto(absences);
     }
 
     @Override
     public AttendanceDTOs.AbsenceDTO findAbsenceByDate(Long childId, LocalDate startDate, LocalDate endDate) {
         Optional<Absence> absenceOp = absenceRepository.findModifiableAbsence(startDate, endDate, childId);
         if(absenceOp.isPresent()) {
-            Child child = absenceOp.get().getChild();
             Absence absence = absenceOp.get();
-            return new AttendanceDTOs.AbsenceDTO(
-                    child.getId(),
-                    child.getChildName(),
-                    absence.getId(),
-                    absence.getStartDate(),
-                    absence.getEndDate(),
-                    absence.getReason()
-            );
+            return childMapper.toAbsDto(absence);
         }
         return null;
     }
@@ -147,10 +97,7 @@ public class AbsServiceImpl implements AbsService {
         Child child = childRepository.save(
                 new Child(name, getCenter())
         );
-        return new AttendanceDTOs.ChildDTO(
-                child.getId(),
-                child.getChildName()
-        );
+        return childMapper.toChildDto(child);
     }
 
     @Override
@@ -174,20 +121,19 @@ public class AbsServiceImpl implements AbsService {
         commuteTimesRepository.save(commuteTime);
 
         // 전체 스케줄 조회
-        List<AttendanceDTOs.DayCommuteTimeDTO> list = commuteTimesRepository.findByChild_Id(childId).stream()
-                .map(ct -> new AttendanceDTOs.DayCommuteTimeDTO(
-                        ct.getDayOfTheWeek(),
-                        ct.getCheckInTime(),
-                        ct.getCheckOutTime()
-                ))
-                .toList();
+        // 아래 코드들은 deprecated
+//        List<AttendanceDTOs.DayCommuteTimeDTO> list = commuteTimesRepository.findByChild_Id(childId).stream()
+//                .map(ct -> new AttendanceDTOs.DayCommuteTimeDTO(
+//                        ct.getDayOfTheWeek(),
+//                        ct.getCheckInTime(),
+//                        ct.getCheckOutTime()
+//                ))
+//                .toList();
 
-        AttendanceDTOs.ChildDTO childDTO = new AttendanceDTOs.ChildDTO(
-                child.getId(),
-                child.getChildName()
-        );
+//        AttendanceDTOs.ChildDTO childDTO = childMapper.toChildDto(child);
+//        return new AttendanceDTOs.CommuteTimeDTO(childDTO, list);
 
-        return new AttendanceDTOs.CommuteTimeDTO(childDTO, list);
+        return childMapper.toCoMuDto(child);
     }
 
     @Override
@@ -200,14 +146,7 @@ public class AbsServiceImpl implements AbsService {
         Child child = findChildById(childId);
         Absence absence = new Absence(child, startDate, endDate, memo);
         absence = absenceRepository.save(absence);
-        return new AttendanceDTOs.AbsenceDTO(
-                child.getId(),
-                child.getChildName(),
-                absence.getId(),
-                absence.getStartDate(),
-                absence.getEndDate(),
-                absence.getReason()
-        );
+        return childMapper.toAbsDto(absence);
     }
 
     @Override
@@ -227,19 +166,8 @@ public class AbsServiceImpl implements AbsService {
     @Override
     public List<AttendanceDTOs.CommuteTimeDTO> findAllChildrenDetailByCenter() {
         Center center = getCenter();
-        List<AttendanceDTOs.CommuteTimeDTO> list = childRepository.findAllChildWithCommuteTimes(center.getId()).stream().map(
-                child -> new AttendanceDTOs.CommuteTimeDTO(
-                        new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName()),
-                        child.getCommuteTimes().stream().map(
-                                commuteTimes -> new AttendanceDTOs.DayCommuteTimeDTO(
-                                        commuteTimes.getDayOfTheWeek(),
-                                        commuteTimes.getCheckInTime(),
-                                        commuteTimes.getCheckOutTime()
-                                )
-                        ).toList()
-                )
-        ).toList();
-        return list;
+        List<Child> children = childRepository.findAllChildWithCommuteTimes(center.getId());
+        return childMapper.toCoMuDto(children);
     }
 
     public Child findChildById(Long childId){
@@ -249,7 +177,6 @@ public class AbsServiceImpl implements AbsService {
 
     public Center getCenter(){
         // 선생 유저 가져옴
-        User authenticatedUser = userService.getAuthenticatedUser();
-        return authenticatedUser.getCenter();
+        return userService.getUsersCenter();
     }
 }

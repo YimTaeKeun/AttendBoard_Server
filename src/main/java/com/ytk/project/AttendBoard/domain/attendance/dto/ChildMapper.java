@@ -1,0 +1,64 @@
+package com.ytk.project.AttendBoard.domain.attendance.dto;
+
+import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
+import com.ytk.project.AttendBoard.domain.attendance.entity.CommuteTimes;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * 매핑 클래스
+ * */
+@Component
+public class ChildMapper {
+    public AttendanceDTOs.ChildDTO toChildDto(Child child){
+        return new AttendanceDTOs.ChildDTO(
+                child.getId(),
+                child.getChildName()
+        );
+    }
+
+    public List<AttendanceDTOs.ChildDTO> toChildDto(List<Child> children){
+        return children.stream().map(this::toChildDto).toList();
+    }
+
+    public AttendanceDTOs.AbsenceDTO toAbsDto(Absence absence){
+        Child child = absence.getChild();
+        return new AttendanceDTOs.AbsenceDTO(
+                child.getId(),
+                child.getChildName(),
+                absence.getId(),
+                absence.getStartDate(),
+                absence.getEndDate(),
+                absence.getReason()
+        );
+    }
+
+    public List<AttendanceDTOs.AbsenceDTO> toAbsDto(List<Absence> absences){
+        return absences.stream().map(this::toAbsDto).toList();
+    }
+
+    public AttendanceDTOs.CommuteTimeDTO toCoMuDto(Child child){
+        return new AttendanceDTOs.CommuteTimeDTO(
+                toChildDto(child),
+                toDayCommuteTimeDto(child.getCommuteTimes())
+        );
+    }
+
+    public List<AttendanceDTOs.CommuteTimeDTO> toCoMuDto(List<Child> children){
+        return children.stream().map(this::toCoMuDto).toList();
+    }
+
+    public AttendanceDTOs.DayCommuteTimeDTO toDayCommuteTimeDto(CommuteTimes commuteTimes){
+        return new AttendanceDTOs.DayCommuteTimeDTO(
+                commuteTimes.getDayOfTheWeek(),
+                commuteTimes.getCheckInTime(),
+                commuteTimes.getCheckOutTime()
+        );
+    }
+
+    public List<AttendanceDTOs.DayCommuteTimeDTO> toDayCommuteTimeDto(List<CommuteTimes> commuteTimes){
+        return commuteTimes.stream().map(this::toDayCommuteTimeDto).toList();
+    }
+}
