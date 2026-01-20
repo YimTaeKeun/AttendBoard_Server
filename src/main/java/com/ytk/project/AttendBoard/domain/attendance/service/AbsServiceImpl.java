@@ -6,12 +6,11 @@ import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.CommuteTimes;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
-import com.ytk.project.AttendBoard.domain.attendance.repository.*;
+import com.ytk.project.AttendBoard.domain.attendance.repository.AbsenceRepository;
+import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
+import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
-import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
-import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
-import com.ytk.project.AttendBoard.global.authentication.CustomUserDetailsService;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -121,17 +120,6 @@ public class AbsServiceImpl implements AbsService {
         commuteTimesRepository.save(commuteTime);
 
         // 전체 스케줄 조회
-        // 아래 코드들은 deprecated
-//        List<AttendanceDTOs.DayCommuteTimeDTO> list = commuteTimesRepository.findByChild_Id(childId).stream()
-//                .map(ct -> new AttendanceDTOs.DayCommuteTimeDTO(
-//                        ct.getDayOfTheWeek(),
-//                        ct.getCheckInTime(),
-//                        ct.getCheckOutTime()
-//                ))
-//                .toList();
-
-//        AttendanceDTOs.ChildDTO childDTO = childMapper.toChildDto(child);
-//        return new AttendanceDTOs.CommuteTimeDTO(childDTO, list);
 
         return childMapper.toCoMuDto(child);
     }

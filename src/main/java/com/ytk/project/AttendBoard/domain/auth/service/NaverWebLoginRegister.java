@@ -5,9 +5,7 @@ import com.ytk.project.AttendBoard.domain.auth.dto.AuthDTOs;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import com.ytk.project.AttendBoard.global.externalApi.NaverApiClient;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
 @RequiredArgsConstructor

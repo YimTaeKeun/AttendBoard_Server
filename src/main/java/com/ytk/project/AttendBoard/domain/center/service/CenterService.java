@@ -4,20 +4,13 @@ import com.ytk.project.AttendBoard.domain.center.dto.CenterDTOs;
 import com.ytk.project.AttendBoard.domain.center.dto.CenterMapper;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.center.repository.CenterRepository;
-import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
-import com.ytk.project.AttendBoard.domain.usr.entity.User;
-import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
-import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
-import static com.ytk.project.AttendBoard.domain.usr.entity.UserRole.*;
 
 @Service
 @RequiredArgsConstructor

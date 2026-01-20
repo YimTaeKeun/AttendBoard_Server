@@ -5,7 +5,6 @@ import com.ytk.project.AttendBoard.domain.ai.dto.AiResponseDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
 import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
@@ -13,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Component

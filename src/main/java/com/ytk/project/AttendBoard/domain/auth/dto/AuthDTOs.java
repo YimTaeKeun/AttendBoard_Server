@@ -1,7 +1,6 @@
 package com.ytk.project.AttendBoard.domain.auth.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 

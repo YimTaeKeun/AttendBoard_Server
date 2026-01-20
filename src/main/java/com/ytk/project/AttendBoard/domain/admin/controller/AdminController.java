@@ -4,7 +4,6 @@ import com.ytk.project.AttendBoard.domain.admin.dto.AdminDTOs;
 import com.ytk.project.AttendBoard.domain.admin.service.AdminService;
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

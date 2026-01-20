@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ytk.project.AttendBoard.domain.admin.entity.RequestStatus;
 import com.ytk.project.AttendBoard.domain.admin.entity.RequestType;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 import lombok.NonNull;
 
 import java.time.LocalDateTime;

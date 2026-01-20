@@ -1,8 +1,6 @@
 package com.ytk.project.AttendBoard.domain.usr.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.ytk.project.AttendBoard.domain.center.dto.CenterDTOs;
-import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;

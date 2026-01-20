@@ -1,26 +1,22 @@
 package com.ytk.project.AttendBoard.domain.attendance.service;
 
-import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
-import com.ytk.project.AttendBoard.domain.attendance.entity.*;
+import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
+import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
-import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.TodayCheckInOutRepository;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
-import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor

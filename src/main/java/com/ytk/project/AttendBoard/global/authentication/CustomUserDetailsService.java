@@ -1,7 +1,6 @@
 package com.ytk.project.AttendBoard.global.authentication;
 
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
-import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -9,8 +8,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor

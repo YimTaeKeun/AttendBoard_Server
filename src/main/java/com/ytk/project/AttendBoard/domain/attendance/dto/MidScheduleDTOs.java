@@ -1,7 +1,6 @@
 package com.ytk.project.AttendBoard.domain.attendance.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 
 import java.time.LocalTime;
 
