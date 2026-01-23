@@ -3,6 +3,7 @@ package com.ytk.project.AttendBoard.domain.admin.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ytk.project.AttendBoard.domain.admin.entity.RequestStatus;
 import com.ytk.project.AttendBoard.domain.admin.entity.RequestType;
+import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.NonNull;
 
@@ -59,5 +60,16 @@ public class AdminDTOs {
             RequestStatus status,
             @Schema(description = "추가 메시지 nullable")
             String memo
+    ){}
+
+    public record UpdateUserInfoDTO(
+            @Schema(description = "변경 유저 id")
+            Long userId,
+            @Schema(description = "변경 닉네임")
+            String username,
+            @Schema(description = "변경 요하는 센터 아이디")
+            Long centerId,
+            @Schema(description = "변경 요하는 UserRole")
+            UserRole role
     ){}
 }

@@ -3,6 +3,7 @@ package com.ytk.project.AttendBoard.domain.admin.controller;
 import com.ytk.project.AttendBoard.domain.admin.dto.AdminDTOs;
 import com.ytk.project.AttendBoard.domain.admin.service.AdminService;
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
+import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -62,6 +63,21 @@ public class AdminController {
     public ResponseEntity<List<UserDTOs.ResponseUserDTO>> getAllUsers(){
         List<UserDTOs.ResponseUserDTO> response = adminService.getAllUser();
         return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "유저 설정 변경"
+    )
+    @PutMapping("/user/change")
+    public ResponseEntity<UserDTOs.ResponseUserDTO> changeUserCenter(
+            @RequestBody AdminDTOs.UpdateUserInfoDTO dto
+            ){
+        if(dto.userId() == null) throw new BadRequestException("유저 아이디 필요");
+
+        UserDTOs.ResponseUserDTO response = adminService.changeUserInfo(dto.userId(), dto.username(), dto.centerId(), dto.role());
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
 }
