@@ -2,12 +2,11 @@ package com.ytk.project.AttendBoard.domain.attendance.controller;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,9 +17,96 @@ import java.util.List;
 public class ChildController {
     private final AbsService absService;
 
+    @Operation(
+            summary = "센터 모든 아이들 조회",
+            description = "센터 내 모든 아이들을 조회합니다."
+    )
     @GetMapping("")
     public ResponseEntity<List<AttendanceDTOs.CommuteTimeDTO>> findAllUser(){
         List<AttendanceDTOs.CommuteTimeDTO> allChildrenDetailByCenter = absService.findAllChildrenDetailByCenter();
         return ResponseEntity.ok(allChildrenDetailByCenter);
     }
+
+    @Deprecated
+    @Operation(
+            summary = "오늘 등하원 시간 조회",
+            description = "결석, 변동 등하원 스케줄을 반영한 오늘 날짜의 등하원 스케줄을 가져옵니다."
+    )
+    @GetMapping("/today-time-table")
+    public ResponseEntity<?> getTodaySchedules(){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "특정 아이의 등하원 스케줄을 설정",
+            description = "특정 아이의 등하원 스케줄을 설정합니다."
+    )
+    @PostMapping("/schedule")
+    public ResponseEntity<?> setChildSchedule(){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "특정 아이의 등하원 스케줄을 변경합니다.",
+            description = "특정 아이의 등하원 스케줄을 변경합니다."
+    )
+    @PutMapping("/{child_id}")
+    public ResponseEntity<?> changeChildSchedule(@PathVariable("child_id") String childId){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "특정 아이의 등하원 스케줄을 삭제합니다.",
+            description = "특정 아이의 등하원 스케줄을 삭제합니다."
+    )
+    @DeleteMapping("/{child_id}")
+    public ResponseEntity<?> deleteChildSchedule(@PathVariable("child_id") String childId){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "특정 아이의 결석 날짜를 지정합니다.",
+            description = "특정 아이의 결석 날짜를 지정합니다."
+    )
+    @PostMapping("/{child_id}/absence")
+    public ResponseEntity<?> addAbsence(@PathVariable("child_id") String childId){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "결석 날짜 리스트",
+            description = "특정 아이의 다가오는 결석 날짜들을 조회합니다."
+    )
+    @GetMapping("/{child_id}/absence")
+    public ResponseEntity<?> getAbsList(@PathVariable("child_id") String childId){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "중간 스케줄 등록",
+            description = "아이의 중간스케줄을 등록합니다."
+    )
+    @PostMapping("/{child_id}/mid")
+    public ResponseEntity<?> addMid(@PathVariable("child_id") String childId){
+        return null;
+    }
+
+    @Deprecated
+    @Operation(
+            summary = "아이의 상세 정보 조회",
+            description = "아이의 상세 정보를 조회합니다."
+    )
+    @GetMapping("/{child_id}")
+    public ResponseEntity<?> getMid(@PathVariable("child_id") String childId){
+        return null;
+    }
+
+
+
 }
