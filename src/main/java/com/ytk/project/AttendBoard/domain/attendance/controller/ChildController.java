@@ -3,8 +3,10 @@ package com.ytk.project.AttendBoard.domain.attendance.controller;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,35 +39,26 @@ public class ChildController {
         return ResponseEntity.ok(response);
     }
 
-    @Deprecated
+
     @Operation(
             summary = "특정 아이의 등하원 스케줄을 설정",
-            description = "특정 아이의 등하원 스케줄을 설정합니다."
+            description = "특정 아이의 등하원 스케줄을 설정하거나 변경합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
     )
-    @PostMapping("/schedule")
-    public ResponseEntity<?> setChildSchedule(){
-        return null;
+    @PostMapping("/{child_id}/schedule")
+    public ResponseEntity<AttendanceDTOs.CommuteTimeDTO> setChildSchedule(
+            @PathVariable("child_id") Long childId,
+            @RequestBody AttendanceDTOs.ScheduleRequestDTo dto
+            ){
+        AttendanceDTOs.CommuteTimeDTO response = absService.createOrChangeCheckInOutTime(
+                childId,
+                dto.dayOfTheWeek(),
+                dto.checkInTime(),
+                dto.checkOutTime()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @Deprecated
-    @Operation(
-            summary = "특정 아이의 등하원 스케줄을 변경합니다.",
-            description = "특정 아이의 등하원 스케줄을 변경합니다."
-    )
-    @PutMapping("/{child_id}")
-    public ResponseEntity<?> changeChildSchedule(@PathVariable("child_id") String childId){
-        return null;
-    }
-
-    @Deprecated
-    @Operation(
-            summary = "특정 아이의 등하원 스케줄을 삭제합니다.",
-            description = "특정 아이의 등하원 스케줄을 삭제합니다."
-    )
-    @DeleteMapping("/{child_id}")
-    public ResponseEntity<?> deleteChildSchedule(@PathVariable("child_id") String childId){
-        return null;
-    }
 
     @Deprecated
     @Operation(

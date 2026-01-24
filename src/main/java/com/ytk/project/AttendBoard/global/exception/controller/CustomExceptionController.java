@@ -44,6 +44,7 @@ public class CustomExceptionController {
                 "INTERNAL SERVER ERROR",
                 exception
         );
+        log.error(exception.getMessage(), exception);
         return ResponseEntity.internalServerError().body(dto);
     }
 

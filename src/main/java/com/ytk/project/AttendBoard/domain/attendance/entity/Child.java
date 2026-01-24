@@ -27,10 +27,10 @@ public class Child {
     private String childName;
 
     // 고정 등원 시간
-    @OneToMany(mappedBy = "child")
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CommuteTimes> commuteTimes = new ArrayList<>();
 
-    @OneToMany(mappedBy = "child")
+    @OneToMany(mappedBy = "child",  cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Absence> absences = new ArrayList<>();
 
     public Child(String childName, Center center) {

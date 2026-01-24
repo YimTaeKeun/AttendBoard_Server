@@ -7,9 +7,12 @@ import com.ytk.project.AttendBoard.domain.attendance.repository.AbsenceRepositor
 import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.TodayCheckInOutRepository;
+import com.ytk.project.AttendBoard.domain.attendance.util.AttendanceUtil;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
+import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class AbsServiceImpl implements AbsService {
+
+    // 유틸 클래스
+    private final AttendanceUtil util;
     // Child 매퍼 클래스
     private final ChildMapper childMapper;
     // 유저 서비스 (로그인 된 선생과 연관된 센터 특정 위해)
@@ -43,7 +49,7 @@ public class AbsServiceImpl implements AbsService {
 
     @Override
     public List<AttendanceDTOs.ChildDTO> searchChildrenByName(String name) {
-        Center center = getCenter();
+        Center center = util.getAffiliatedCenter();
         List<Child> children =  childRepository.findAllByCenter_IdAndChildNameContaining(
                 center.getId(),
                 name
@@ -65,7 +71,7 @@ public class AbsServiceImpl implements AbsService {
 
     @Override
     public List<AttendanceDTOs.ChildDTO> searchChildrenByCenter() {
-        Center center = getCenter();
+        Center center = util.getAffiliatedCenter();
         List<Child> children =  childRepository.findAllByCenter_Id(
                 center.getId()
         );
@@ -74,7 +80,7 @@ public class AbsServiceImpl implements AbsService {
 
     @Override
     public List<AttendanceDTOs.AbsenceDTO> findAllTodayAbsentChildren() {
-        List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(getCenter().getId(), LocalDate.now());
+        List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(util.getAffiliatedCenter().getId(), LocalDate.now());
         return childMapper.toAbsDto(absences);
     }
 
@@ -97,7 +103,7 @@ public class AbsServiceImpl implements AbsService {
     @Override
     public AttendanceDTOs.ChildDTO registerChild(String name) {
         Child child = childRepository.save(
-                new Child(name, getCenter())
+                new Child(name, util.getAffiliatedCenter())
         );
         return childMapper.toChildDto(child);
     }
@@ -105,7 +111,13 @@ public class AbsServiceImpl implements AbsService {
     @Override
     @Transactional
     public AttendanceDTOs.CommuteTimeDTO createOrChangeCheckInOutTime(Long childId, DayOfTheWeek dayOfTheWeek, LocalTime checkInTime, LocalTime checkOutTime) {
+        CustomUserDetails cud = userService.getAuthenticatedUserDetails();
+        if(!cud.isTeacher()) throw new Forbidden("해당 센터 소속만 가능");
+
         Child child = findChildById(childId);
+
+        // 소석 센터의 아이가 맞는지 검증
+        util.validateAffiliatedCenterWithChild(child);
 
         CommuteTimes commuteTime = commuteTimesRepository.findByChild_IdAndDayOfTheWeek(childId, dayOfTheWeek)
                 .orElseGet(() -> {
@@ -156,7 +168,7 @@ public class AbsServiceImpl implements AbsService {
 
     @Override
     public List<AttendanceDTOs.CommuteTimeDTO> findAllChildrenDetailByCenter() {
-        Center center = getCenter();
+        Center center = util.getAffiliatedCenter();
         List<Child> children = childRepository.findAllChildWithCommuteTimes(center.getId());
         return childMapper.toCoMuDto(children);
     }
@@ -168,9 +180,9 @@ public class AbsServiceImpl implements AbsService {
     @Override
     @Transactional
     public List<AttendanceDTOs.CheckInOutDTO> findAllTodayAttendChildren() {
-        DayOfTheWeek todayDayOfWeek = getTodayDayOfTheWeek(); // 평일이 아니면 빠르게 예외를 처리하기 위해 요일 정보를 먼저 가져옵니다.
+        DayOfTheWeek todayDayOfWeek = util.getDayOfTheWeek(LocalDate.now()); // 평일이 아니면 빠르게 예외를 처리하기 위해 요일 정보를 먼저 가져옵니다.
 
-        Center center = getCenter();
+        Center center = util.getAffiliatedCenter();
         // 모든 아이들을 조회합니다.
         List<Child> allChildren = childRepository.findAllChildWithCommuteTimes(center.getId());
         // 오늘의 결석생들을 조회한 후 제거합니다.
@@ -230,28 +242,5 @@ public class AbsServiceImpl implements AbsService {
             checkInOutDTOs.add(dto);
         }
         return checkInOutDTOs;
-    }
-
-    public Center getCenter(){
-        // 선생 유저 가져옴
-        return userService.getUsersCenter();
-    }
-
-    public DayOfTheWeek getTodayDayOfTheWeek(){
-        DayOfWeek dayOfWeek = LocalDate.now().getDayOfWeek();
-        switch (dayOfWeek){
-            case MONDAY:
-                return DayOfTheWeek.MONDAY;
-            case TUESDAY:
-                return DayOfTheWeek.TUESDAY;
-            case WEDNESDAY:
-                return DayOfTheWeek.WEDNESDAY;
-            case THURSDAY:
-                return DayOfTheWeek.THURSDAY;
-            case FRIDAY:
-                return DayOfTheWeek.FRIDAY;
-            default:
-                throw new BadRequestException("센터 운영 기간이 아닙니다.");
-        }
     }
 }

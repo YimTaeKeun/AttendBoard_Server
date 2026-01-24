@@ -3,6 +3,9 @@ package com.ytk.project.AttendBoard.domain.attendance.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotNull;
+import lombok.NonNull;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -57,6 +60,17 @@ public class AttendanceDTOs {
             @JsonPropertyDescription("등원 시간")
             LocalTime checkInTime,
             @JsonPropertyDescription("하원 시간")
+            LocalTime checkOutTime
+    ){}
+
+    public record ScheduleRequestDTo(
+            @NonNull
+            @NotNull
+            @Schema(description = "요일")
+            DayOfTheWeek dayOfTheWeek,
+            @Schema(description = "등원 시간")
+            LocalTime checkInTime,
+            @Schema(description = "하원 시간")
             LocalTime checkOutTime
     ){}
 }
