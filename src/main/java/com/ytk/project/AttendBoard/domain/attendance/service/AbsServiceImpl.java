@@ -2,24 +2,24 @@ package com.ytk.project.AttendBoard.domain.attendance.service;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.ChildMapper;
-import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
-import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
-import com.ytk.project.AttendBoard.domain.attendance.entity.CommuteTimes;
-import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
+import com.ytk.project.AttendBoard.domain.attendance.entity.*;
 import com.ytk.project.AttendBoard.domain.attendance.repository.AbsenceRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
+import com.ytk.project.AttendBoard.domain.attendance.repository.TodayCheckInOutRepository;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +37,9 @@ public class AbsServiceImpl implements AbsService {
 
     // 아이들 리포지토리 (& 고정 스케줄)
     private final ChildRepository childRepository;
+
+    // 변동 스케줄 레포
+    private final TodayCheckInOutRepository tCIORepository;
 
     @Override
     public List<AttendanceDTOs.ChildDTO> searchChildrenByName(String name) {
@@ -71,7 +74,7 @@ public class AbsServiceImpl implements AbsService {
 
     @Override
     public List<AttendanceDTOs.AbsenceDTO> findAllTodayAbsentChildren() {
-        List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(getCenter().getId());
+        List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(getCenter().getId(), LocalDate.now());
         return childMapper.toAbsDto(absences);
     }
 
@@ -162,9 +165,93 @@ public class AbsServiceImpl implements AbsService {
         return childRepository.findById(childId).orElseThrow(() -> new ObjectNotFoundException("NOT FOUND"));
     }
 
+    @Override
+    @Transactional
+    public List<AttendanceDTOs.CheckInOutDTO> findAllTodayAttendChildren() {
+        DayOfTheWeek todayDayOfWeek = getTodayDayOfTheWeek(); // 평일이 아니면 빠르게 예외를 처리하기 위해 요일 정보를 먼저 가져옵니다.
+
+        Center center = getCenter();
+        // 모든 아이들을 조회합니다.
+        List<Child> allChildren = childRepository.findAllChildWithCommuteTimes(center.getId());
+        // 오늘의 결석생들을 조회한 후 제거합니다.
+        List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(center.getId(), LocalDate.now());
+        Set<Long> childIds = absences
+                .stream()
+                .map(abs -> abs.getChild().getId())
+                .collect(Collectors.toSet()); // 결석 객체 중복 때문에
+
+        List<Child> children = allChildren.stream().filter(
+                child -> !childIds.contains(child.getId())
+        ).toList();
+
+        // 오늘자 변동 스케줄
+        List<TodayCheckInOut> tCios = tCIORepository.findTodayFluentSchedule(center.getId(), LocalDate.now());
+        // Child ID를 키로 하는 Map 생성 (CHECKIN, CHECKOUT을 구분해서 저장)
+        Map<Long, TodayCheckInOut> checkInMap = new HashMap<>();
+        Map<Long, TodayCheckInOut> checkOutMap = new HashMap<>();
+
+        for (TodayCheckInOut schedule : tCios) {
+            Long childId = schedule.getChild().getId();
+            if (schedule.getCheckInOutType() == CheckInOutType.CHECKIN) {
+                checkInMap.put(childId, schedule);
+            } else if (schedule.getCheckInOutType() == CheckInOutType.CHECKOUT) {
+                checkOutMap.put(childId, schedule);
+            }
+        }
+
+        List<AttendanceDTOs.CheckInOutDTO> checkInOutDTOs = new ArrayList<>();
+
+
+        for(Child child: children){
+            LocalTime checkInTime = null;
+            LocalTime checkOutTime = null;
+
+            // 임시 스케줄이 있으면 임시 스케줄 사용
+            if (checkInMap.containsKey(child.getId())) checkInTime = checkInMap.get(child.getId()).getCheckTime();
+            if (checkOutMap.containsKey(child.getId())) checkOutTime = checkOutMap.get(child.getId()).getCheckTime();
+
+
+            // 임시 스케줄이 없으면 고정 스케줄에서 오늘 요일에 해당하는 시간 사용
+            if (checkInTime == null || checkOutTime == null) {
+                for (CommuteTimes commuteTime : child.getCommuteTimes()) {
+                    if (commuteTime.getDayOfTheWeek() == todayDayOfWeek) {
+                        if (checkInTime == null) checkInTime = commuteTime.getCheckInTime();
+                        if (checkOutTime == null) checkOutTime = commuteTime.getCheckOutTime();
+                        break;
+                    }
+                }
+            }
+
+            AttendanceDTOs.CheckInOutDTO dto = new AttendanceDTOs.CheckInOutDTO(
+                    childMapper.toChildDto(child),
+                    checkInTime,
+                    checkOutTime
+            );
+            checkInOutDTOs.add(dto);
+        }
+        return checkInOutDTOs;
+    }
 
     public Center getCenter(){
         // 선생 유저 가져옴
         return userService.getUsersCenter();
+    }
+
+    public DayOfTheWeek getTodayDayOfTheWeek(){
+        DayOfWeek dayOfWeek = LocalDate.now().getDayOfWeek();
+        switch (dayOfWeek){
+            case MONDAY:
+                return DayOfTheWeek.MONDAY;
+            case TUESDAY:
+                return DayOfTheWeek.TUESDAY;
+            case WEDNESDAY:
+                return DayOfTheWeek.WEDNESDAY;
+            case THURSDAY:
+                return DayOfTheWeek.THURSDAY;
+            case FRIDAY:
+                return DayOfTheWeek.FRIDAY;
+            default:
+                throw new BadRequestException("센터 운영 기간이 아닙니다.");
+        }
     }
 }

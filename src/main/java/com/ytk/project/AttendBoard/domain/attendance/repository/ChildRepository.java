@@ -19,9 +19,10 @@ public interface ChildRepository extends JpaRepository<Child,Long> {
     /**
      * 센터 등원 시간표와 함께 조회됩니다.
      * */
-    @Query("SELECT c FROM Child c " +
-            "JOIN FETCH c.commuteTimes " + // 일대 다 조인
-            "JOIN FETCH c.center " + // 다대 일 조인
-            "WHERE c.center.id = :centerId")
+    @Query("SELECT DISTINCT c FROM Child c " +
+            "JOIN FETCH c.center cen " + // 다대 일 조인
+            "LEFT JOIN FETCH c.commuteTimes " + // 일대 다 조인, 시간표 비어있는 친구들도 조회하기 위해 LEFT JOIN
+            "WHERE cen.id = :centerId"
+    )
     List<Child> findAllChildWithCommuteTimes(Long centerId);
 }

@@ -43,6 +43,11 @@ public interface AbsService {
     List<AttendanceDTOs.AbsenceDTO> findAllTodayAbsentChildren();
 
     /**
+     * 오늘 자 센터의 모든 센터 등원생들을 가져옵니다.
+     * */
+    List<AttendanceDTOs.CheckInOutDTO> findAllTodayAttendChildren();
+
+    /**
      * 특정 아이의 수정가능한 결석 정보를 모두 가져옵니다.
      * @param childId 결석생의 id를 의미합니다.
      * */

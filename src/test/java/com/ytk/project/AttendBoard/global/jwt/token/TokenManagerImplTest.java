@@ -48,7 +48,10 @@ class TokenManagerImplTest {
                 "testUser",
                 "test-social-id",
                 "kakaoWeb",
-                new Center()
+                new UserDTOs.UserCenterDTO(
+                        5L,
+                        ""
+                )
         );
     }
 

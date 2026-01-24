@@ -14,12 +14,14 @@ import java.util.Optional;
 @Repository
 public interface TodayCheckInOutRepository extends JpaRepository<TodayCheckInOut,Long> {
     /**
-     * 특정 센터에서 오늘 변동 등하원 스케줄 가져오기
+     * 특정 센터에서 특정 날짜 변동 스케줄 가져오기
      * */
     @Query("SELECT t FROM TodayCheckInOut t " +
-            "WHERE t.checkDate = CURRENT_DATE " +
-            "AND t.child.center.id = :centerId")
-    List<TodayCheckInOut> findTodayFluentSchedule(@Param("centerId") Long centerId);
+            "JOIN FETCH t.child c " +
+            "JOIN FETCH c.center cen " +
+            "WHERE t.checkDate = :date " +
+            "AND cen.id = :centerId")
+    List<TodayCheckInOut> findTodayFluentSchedule(@Param("centerId") Long centerId, LocalDate date);
 
     /**
      * 날짜에 해당하는 스케줄 가져오기, 센터 상관 X

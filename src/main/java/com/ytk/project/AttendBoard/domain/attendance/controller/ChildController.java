@@ -27,14 +27,14 @@ public class ChildController {
         return ResponseEntity.ok(allChildrenDetailByCenter);
     }
 
-    @Deprecated
     @Operation(
             summary = "오늘 등하원 시간 조회",
             description = "결석, 변동 등하원 스케줄을 반영한 오늘 날짜의 등하원 스케줄을 가져옵니다."
     )
     @GetMapping("/today-time-table")
-    public ResponseEntity<?> getTodaySchedules(){
-        return null;
+    public ResponseEntity<List<AttendanceDTOs.CheckInOutDTO>> getTodaySchedules(){
+        List<AttendanceDTOs.CheckInOutDTO> response = absService.findAllTodayAttendChildren();
+        return ResponseEntity.ok(response);
     }
 
     @Deprecated

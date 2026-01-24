@@ -12,14 +12,16 @@ import java.util.Optional;
 @Repository
 public interface AbsenceRepository extends JpaRepository<Absence,Long> {
     /**
-     * 오늘 날짜 기준으로 특정 센터 결석생들 조회
+     * 특정 날짜 기준으로 특정 센터 결석생들 조회
      * 아이들의 객체 반환
      * */
     @Query("SELECT DISTINCT a FROM Absence a " +
-            "WHERE a.startDate <= CURRENT_DATE " +
-            "AND a.endDate >= CURRENT_DATE " +
-            "AND a.child.center.id = :centerId")
-    List<Absence> findTodayAbsentChildrenByCenterId(Long centerId);
+            "JOIN FETCH a.child c " + // 다대 일 조인
+            "JOIN FETCH c.center cen " + // 다대 일 조인
+            "WHERE a.startDate <= :date " +
+            "AND a.endDate >= :date " +
+            "AND cen.id = :centerId")
+    List<Absence> findTodayAbsentChildrenByCenterId(Long centerId, LocalDate date);
 
     /**
      * 오늘 날짜 기준으로 특정 센터 결석생 조회

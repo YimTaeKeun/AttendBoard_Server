@@ -50,4 +50,13 @@ public class AttendanceDTOs {
             String memo
 
     ){}
+
+    public record CheckInOutDTO(
+            @JsonPropertyDescription("아이")
+            ChildDTO child,
+            @JsonPropertyDescription("등원 시간")
+            LocalTime checkInTime,
+            @JsonPropertyDescription("하원 시간")
+            LocalTime checkOutTime
+    ){}
 }
