@@ -2,6 +2,7 @@ package com.ytk.project.AttendBoard.domain.usr.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
+import com.ytk.project.AttendBoard.domain.usr.util.AuthReturnType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
@@ -17,7 +18,7 @@ public class UserDTOs {
             String socialUniqueId,
             String registerService,
             UserCenterDTO centerInfo
-    ){}
+    ) implements AuthReturnType {}
 
     @Builder
     public record UserCenterDTO(

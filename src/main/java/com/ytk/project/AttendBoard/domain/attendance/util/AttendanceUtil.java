@@ -3,7 +3,7 @@ package com.ytk.project.AttendBoard.domain.attendance.util;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
-import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import lombok.RequiredArgsConstructor;
@@ -18,13 +18,7 @@ import java.time.LocalDate;
 @Component
 @RequiredArgsConstructor
 public class AttendanceUtil {
-    private final UserService userService;
-
-
-    public Center getAffiliatedCenter(){
-        // 선생 유저 가져옴
-        return userService.getUsersCenter();
-    }
+    private final UserUtil userUtil;
 
     public DayOfTheWeek getDayOfTheWeek(LocalDate date){
         DayOfWeek dayOfWeek = date.getDayOfWeek();
@@ -39,6 +33,6 @@ public class AttendanceUtil {
     }
 
     public void validateAffiliatedCenterWithChild(Child child){
-        if(!child.getCenter().getId().equals(getAffiliatedCenter().getId())) throw new Forbidden("제 3자에 의한 접근");
+        if(!child.getCenter().getId().equals(userUtil.getAffiliatedCenter().getId())) throw new Forbidden("제 3자에 의한 접근");
     }
 }

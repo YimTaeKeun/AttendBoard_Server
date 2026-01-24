@@ -2,6 +2,7 @@ package com.ytk.project.AttendBoard.global.authentication;
 
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
+import com.ytk.project.AttendBoard.domain.usr.util.AuthReturnType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 @AllArgsConstructor
-public class CustomUserDetails implements UserDetails {
+public class CustomUserDetails implements UserDetails, AuthReturnType {
     private String id;
     private String username;
     @Getter

@@ -7,6 +7,7 @@ import com.ytk.project.AttendBoard.domain.usr.dto.UserMapper;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
+import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
 import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
@@ -24,6 +25,8 @@ public class UserService {
     private final CenterRepository centerRepo;
     private final UserMapper mapper;
 
+    private final UserUtil userUtil;
+
     public User save(UserDTOs.SaveUserDTO dto){
         // 유저 역할이 null로 입력이 된다면 기본 CUSTOMER로 설정
         if(dto.role() == null) dto = new UserDTOs.SaveUserDTO(
@@ -40,7 +43,7 @@ public class UserService {
     // 유저 권한 변경
     @Transactional
     public UserDTOs.ResponseUserDTO changeRole(Long userId, UserRole role){
-        validateAdmin();
+        userUtil.validateAdmin();
         User targetUser = userRepository.findById(userId).orElseThrow(() -> new ObjectNotFoundException("USER NOT FOUND"));
         targetUser.setRole(role);
         return mapper.toResponseDto(targetUser);
@@ -53,10 +56,10 @@ public class UserService {
         // 센터 정보를 등록합니다.
         Center center = centerRepo.findById(centerId)
                 .orElseThrow(() -> new ObjectNotFoundException("CENTER NOT FOUND"));
-        User user = getAuthenticatedUser();
+        User user = userUtil.getAuthenticatedUser(User.class);
         if(user.getCenter() != null){
             // 소속 센터 변경
-            validateAdmin();
+            userUtil.validateAdmin();
         }
         user.setCenter(center);
         return mapper.toResponseDto(userRepository.save(user));
@@ -66,14 +69,14 @@ public class UserService {
     // 유저 회원 탈퇴
     public void deleteUser(){
         // 지금 로그인 된 유저 삭제
-        User user = getAuthenticatedUser();
+        User user = userUtil.getAuthenticatedUser(User.class);
         userRepository.delete(user);
     }
 
     // 타 회원 삭제
     public void deleteUser(Long userId){
         // 타 유저 삭제
-        validateAdmin();
+        userUtil.validateAdmin();
         if(userRepository.findById(userId).isEmpty()) throw new ObjectNotFoundException("USER NOT FOUND");
         userRepository.deleteById(userId);
     }
@@ -84,34 +87,7 @@ public class UserService {
         ));
     }
 
-    private void validateAdmin(){
-        if(!getAuthenticatedUserDetails().isAdmin()) throw new Forbidden("허용되지 않은 접근");
-    }
-
     public UserDTOs.UserServiceResponse getLoginUser(){
-        return mapper.toServiceDto(getAuthenticatedUser());
-    }
-
-    public User getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if(authentication == null
-                || authentication.getPrincipal() == null
-                || !(authentication.getPrincipal() instanceof CustomUserDetails)) throw new UnAuthorizedException("Authentication Required");
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        return userRepository.findById(Long.parseLong(userDetails.getId())).orElse(null);
-    }
-
-    public CustomUserDetails getAuthenticatedUserDetails() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if(authentication == null
-                || authentication.getPrincipal() == null
-                || !(authentication.getPrincipal() instanceof CustomUserDetails)) throw new UnAuthorizedException("Authentication Required");
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        return userDetails;
-    }
-
-    public Center getUsersCenter(){
-        CustomUserDetails authenticatedUser = getAuthenticatedUserDetails();
-        return authenticatedUser.getCenter();
+        return userUtil.getAuthenticatedUser(UserDTOs.UserServiceResponse.class);
     }
 }

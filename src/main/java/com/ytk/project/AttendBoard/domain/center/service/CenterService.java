@@ -5,6 +5,7 @@ import com.ytk.project.AttendBoard.domain.center.dto.CenterMapper;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.center.repository.CenterRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -16,14 +17,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CenterService {
     private final CenterRepository centerRepo;
-    private final UserService userService;
     private final CenterMapper mapper;
+    private final UserUtil userUtil;
 
     /**
      * 새로운 센터를 만듭니다.
      * */
     public CenterDTOs.CenterDTO createCenter(CenterDTOs.CreateCenterDTO dto){
-        validateAdmin();
+        userUtil.validateAdmin();
         Center center = centerRepo.save(mapper.toEntity(dto));
         return mapper.toDTO(center);
     }
@@ -32,7 +33,7 @@ public class CenterService {
      * 센터 엔티티를 수정합니다.
      * */
     public CenterDTOs.CenterDTO modifyCenter(Long centerId, CenterDTOs.UpdateCenterDTO dto){
-        validateAdmin();
+        userUtil.validateAdmin();
         Center center = centerRepo.findById(centerId).orElseThrow(
                 () -> new ObjectNotFoundException("Center with id: " + centerId + " not found")
         );
@@ -66,20 +67,11 @@ public class CenterService {
      * 센터를 삭제 합니다.
      * */
     public void deleteCenter(Long centerId){
-        validateAdmin();
+        userUtil.validateAdmin();
         Center center = centerRepo.findById(centerId).orElseThrow(
                 () -> new ObjectNotFoundException("Center with id: " + centerId + " not found")
         );
         centerRepo.delete(center);
-    }
-
-    private void validateAdmin(){
-        if(!isAdmin()) throw new Forbidden("승인되지 않은 유저 접근");
-    }
-
-    // 관리자인지 판단합니다.
-    private boolean isAdmin(){
-        return userService.getAuthenticatedUserDetails().isAdmin();
     }
 
 }

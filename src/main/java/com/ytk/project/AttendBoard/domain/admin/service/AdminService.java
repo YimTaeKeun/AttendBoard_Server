@@ -14,6 +14,7 @@ import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class AdminService {
     private final RequestMessageRepository reqRepo;
     private final UserRepository userRepo;
     private final CenterRepository centerRepo;
-    private final UserService userService;
+    private final UserUtil userUtil;
     private final DTOMapper dtoMapper;
     private final UserMapper userMapper;
     // 기본 상태
@@ -57,14 +58,14 @@ public class AdminService {
     }
 
     public List<AdminDTOs.ShortReqMessageDTO> getAllRequestMessage(){
-        validateAdmin();
+        userUtil.validateAdmin();
         List<RequestMessage> all = reqRepo.findAll();
         return dtoMapper.toShortRMDto(all);
     }
 
     @Transactional
     public AdminDTOs.ReqMessageResponseDTO changeStatus(Long reqId, RequestStatus status, String memo){
-        validateAdmin();
+        userUtil.validateAdmin();
         RequestMessage entity = findEntityById(reqId);
         if(!memo.isEmpty()) entity.setMemo(memo);
         entity.setRequestStatus(status);
@@ -72,7 +73,7 @@ public class AdminService {
     }
 
     public List<UserDTOs.ResponseUserDTO> getAllUser(){
-        validateAdmin();
+        userUtil.validateAdmin();
         List<User> allUser = userRepo.findAll();
         return userMapper.toResponseDto(allUser);
     }
@@ -86,7 +87,7 @@ public class AdminService {
     // 특정 유저 상태 변경
     @Transactional
     public UserDTOs.ResponseUserDTO changeUserInfo(Long userId, String username, Long centerId, UserRole role){
-        validateAdmin(); // 관리자인지 확인
+        userUtil.validateAdmin(); // 관리자인지 확인
         User user = userRepo.findById(userId).orElseThrow(
                 () -> new ObjectNotFoundException("유저를 찾을 수 없습니다.")
         );
@@ -99,12 +100,6 @@ public class AdminService {
         user.setRole((role == null) ? user.getRole() : role);
 
         return userMapper.toResponseDto(user);
-    }
-
-
-
-    private void validateAdmin(){
-        if(!userService.getAuthenticatedUserDetails().isAdmin()) throw new Forbidden("제 3자에 의한 접근");
     }
 
 }

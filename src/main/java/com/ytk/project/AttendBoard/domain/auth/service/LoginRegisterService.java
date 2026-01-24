@@ -7,6 +7,7 @@ import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
 import com.ytk.project.AttendBoard.global.jwt.JwtUtil;
@@ -31,6 +32,7 @@ public class LoginRegisterService {
     private final UserMapper userMapper;
     private final TokenManager tokenManager;
     private final JwtUtil jwtUtil;
+    private final UserUtil userUtil;
 
     public AuthDTOs.AuthResponse loginOrRegister(AuthDTOs.SocialLoginRequest request){
         // 소셜 로그인 프로바이더 연결
@@ -63,7 +65,7 @@ public class LoginRegisterService {
 
         Claims claims = jwtUtil.verifyJwt(refreshToken); // 리프레시 토큰이 유효한가
         // 로그인한 사용자와 리프레시 토큰 소유자가 일치하는지 확인
-        if(!userService.getLoginUser().id().equals(Long.parseLong(claims.getSubject()))) {
+        if(!userUtil.getAuthenticatedUser(UserDTOs.UserServiceResponse.class).id().equals(Long.parseLong(claims.getSubject()))) {
             log.warn("제3자에 의한 리프레시 토큰 사용");
             throw new UnAuthorizedException("Invalid Refresh Token");
         }

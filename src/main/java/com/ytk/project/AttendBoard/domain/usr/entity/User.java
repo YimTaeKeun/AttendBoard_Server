@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.domain.usr.entity;
 
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
+import com.ytk.project.AttendBoard.domain.usr.util.AuthReturnType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class User {
+public class User implements AuthReturnType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
