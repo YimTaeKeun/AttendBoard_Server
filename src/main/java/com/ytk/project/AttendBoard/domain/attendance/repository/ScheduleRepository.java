@@ -17,7 +17,8 @@ public interface ScheduleRepository extends JpaRepository<MidSchedule, Long> {
      * 시작 시간이나 재등원 시간이 겹치는 인스턴스가 있는지 탐색합니다.
      * */
     @Query("SELECT m FROM MidSchedule AS m " +
-            "WHERE m.child.id = :childId " +
+            "JOIN FETCH m.child c " +
+            "WHERE c.id = :childId " +
             "AND m.dayOfTheWeek = :dayOfTheWeek " +
             "AND ((m.fixedScheduleStartTime <= :sTime " +
             "AND :sTime <= m.fixedScheduleEndTime) " +

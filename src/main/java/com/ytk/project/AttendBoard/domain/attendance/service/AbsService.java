@@ -63,6 +63,11 @@ public interface AbsService {
      * */
     List<AttendanceDTOs.CommuteTimeDTO> findAllChildrenDetailByCenter();
 
+    /**
+     * 특정 아이에 상세 정보를 가져옵니다.
+     * */
+    AttendanceDTOs.ChildDetailDTO getChildDetail(Long childId);
+
 
     /*
     ## 등록/수정 메서드

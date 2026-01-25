@@ -1,10 +1,12 @@
 package com.ytk.project.AttendBoard.domain.attendance.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 import java.time.LocalTime;
 
 public class MidScheduleDTOs {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record MidScheduleDTO(
             @JsonPropertyDescription("조회된 아이에 관한 정보입니다.")
             AttendanceDTOs.ChildDTO childDTO,

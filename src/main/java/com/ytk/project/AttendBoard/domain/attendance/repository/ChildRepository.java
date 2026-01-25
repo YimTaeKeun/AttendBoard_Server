@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ChildRepository extends JpaRepository<Child,Long> {
@@ -25,4 +26,13 @@ public interface ChildRepository extends JpaRepository<Child,Long> {
             "WHERE cen.id = :centerId"
     )
     List<Child> findAllChildWithCommuteTimes(Long centerId);
+
+    /**
+     * 아이와 관련된 모든 것을 페치 조인으로 감당합니다.
+     * */
+    @Query("SELECT c FROM Child c " +
+            "LEFT JOIN FETCH c.commuteTimes ct " + // 일대 다 페치 조인, childId에 해당하는 아이만 commuteTimes 갖고옴
+            "JOIN FETCH c.center cen " + // 다대 일 페치 조인
+            "WHERE c.id = :childId")
+    Optional<Child> findChildWithAll(Long childId);
 }

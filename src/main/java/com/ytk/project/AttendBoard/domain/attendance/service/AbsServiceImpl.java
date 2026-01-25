@@ -3,10 +3,7 @@ package com.ytk.project.AttendBoard.domain.attendance.service;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.ChildMapper;
 import com.ytk.project.AttendBoard.domain.attendance.entity.*;
-import com.ytk.project.AttendBoard.domain.attendance.repository.AbsenceRepository;
-import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
-import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
-import com.ytk.project.AttendBoard.domain.attendance.repository.TodayCheckInOutRepository;
+import com.ytk.project.AttendBoard.domain.attendance.repository.*;
 import com.ytk.project.AttendBoard.domain.attendance.util.AttendanceUtil;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
@@ -44,6 +41,9 @@ public class AbsServiceImpl implements AbsService {
 
     // 변동 스케줄 레포
     private final TodayCheckInOutRepository tCIORepository;
+
+    // 중간 스케줄 레포
+    private final ScheduleRepository midScheduleRepository;
 
     @Override
     public List<AttendanceDTOs.ChildDTO> searchChildrenByName(String name) {
@@ -240,5 +240,16 @@ public class AbsServiceImpl implements AbsService {
             checkInOutDTOs.add(dto);
         }
         return checkInOutDTOs;
+    }
+
+    @Override
+    public AttendanceDTOs.ChildDetailDTO getChildDetail(Long childId) {
+        // 선생님 역할만 조회 가능
+        userUtil.validateTeacher();
+        Child child = childRepository.findChildWithAll(childId).orElseThrow(() -> new ObjectNotFoundException("NOT FOUND"));
+        util.validateAffiliatedCenterWithChild(child);
+        MidSchedule schedule = midScheduleRepository.findByChild_Id(childId).orElse(null);
+        List<Absence> absences = absenceRepository.findUpcomingAbsences(child.getId());
+        return childMapper.toChildDetailDto(child, absences, schedule);
     }
 }

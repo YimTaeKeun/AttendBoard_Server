@@ -3,6 +3,7 @@ package com.ytk.project.AttendBoard.domain.attendance.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
+import com.ytk.project.AttendBoard.domain.center.dto.CenterDTOs;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.NonNull;
@@ -72,5 +73,20 @@ public class AttendanceDTOs {
             LocalTime checkInTime,
             @Schema(description = "하원 시간")
             LocalTime checkOutTime
+    ){}
+
+    public record ChildDetailDTO(
+            @Schema(description = "Child 엔티티 Id")
+            Long childId,
+            @Schema(description = "아이 이름")
+            String name,
+            @Schema(description = "소속 센터 정보")
+            CenterDTOs.CenterDTO centerInfo,
+            @Schema(description = "결석 정보")
+            List<AbsenceDTO> upcomingAbsences,
+            @Schema(description = "고정 등하원 스케줄")
+            CommuteTimeDTO commutes,
+            @Schema(description = "중간 등하원 스케줄")
+            MidScheduleDTOs.MidScheduleDTO midSchedule
     ){}
 }

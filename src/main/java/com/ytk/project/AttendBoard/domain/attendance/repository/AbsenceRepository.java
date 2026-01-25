@@ -47,8 +47,9 @@ public interface AbsenceRepository extends JpaRepository<Absence,Long> {
      * 특정 아이의 다가오는 결석 객체들을 가져옵니댜. 즉, 수정 가능한 결석 객체들을 가져옵니다.
      * */
     @Query("SELECT a FROM Absence a " +
+            "JOIN FETCH a.child c " +
             "WHERE a.endDate >= CURRENT_DATE " +
-            "AND a.child.id = :childId")
+            "AND c.id = :childId")
     List<Absence> findUpcomingAbsences(Long childId);
 
 

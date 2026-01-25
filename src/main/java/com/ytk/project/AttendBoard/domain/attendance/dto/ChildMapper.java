@@ -3,6 +3,9 @@ package com.ytk.project.AttendBoard.domain.attendance.dto;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.CommuteTimes;
+import com.ytk.project.AttendBoard.domain.attendance.entity.MidSchedule;
+import com.ytk.project.AttendBoard.domain.center.dto.CenterDTOs;
+import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -60,5 +63,27 @@ public class ChildMapper {
 
     public List<AttendanceDTOs.DayCommuteTimeDTO> toDayCommuteTimeDto(List<CommuteTimes> commuteTimes){
         return commuteTimes.stream().map(this::toDayCommuteTimeDto).toList();
+    }
+
+    public AttendanceDTOs.ChildDetailDTO toChildDetailDto(Child child, List<Absence> absences, MidSchedule midSchedule){
+        Center center = child.getCenter();
+
+        return new AttendanceDTOs.ChildDetailDTO(
+                child.getId(),
+                child.getChildName(),
+                new CenterDTOs.CenterDTO(
+                        center.getId(),
+                        center.getCenterName(),
+                        center.getCenterAddress()
+                ),
+                toAbsDto(absences),
+                toCoMuDto(child),
+                (midSchedule == null) ? null : new MidScheduleDTOs.MidScheduleDTO(
+                        null,
+                        midSchedule.getId(),
+                        midSchedule.getFixedScheduleStartTime(),
+                        midSchedule.getFixedScheduleEndTime()
+                )
+        );
     }
 }

@@ -66,7 +66,7 @@ public class ChildController {
             description = "특정 아이의 결석 날짜를 지정합니다."
     )
     @PostMapping("/{child_id}/absence")
-    public ResponseEntity<?> addAbsence(@PathVariable("child_id") String childId){
+    public ResponseEntity<?> addAbsence(@PathVariable("child_id") Long childId){
         return null;
     }
 
@@ -76,7 +76,7 @@ public class ChildController {
             description = "특정 아이의 다가오는 결석 날짜들을 조회합니다."
     )
     @GetMapping("/{child_id}/absence")
-    public ResponseEntity<?> getAbsList(@PathVariable("child_id") String childId){
+    public ResponseEntity<?> getAbsList(@PathVariable("child_id") Long childId){
         return null;
     }
 
@@ -86,18 +86,18 @@ public class ChildController {
             description = "아이의 중간스케줄을 등록합니다."
     )
     @PostMapping("/{child_id}/mid")
-    public ResponseEntity<?> addMid(@PathVariable("child_id") String childId){
+    public ResponseEntity<?> addMid(@PathVariable("child_id") Long childId){
         return null;
     }
 
-    @Deprecated
     @Operation(
             summary = "아이의 상세 정보 조회",
             description = "아이의 상세 정보를 조회합니다."
     )
     @GetMapping("/{child_id}")
-    public ResponseEntity<?> getMid(@PathVariable("child_id") String childId){
-        return null;
+    public ResponseEntity<AttendanceDTOs.ChildDetailDTO> getMid(@PathVariable("child_id") Long childId){
+        AttendanceDTOs.ChildDetailDTO response = absService.getChildDetail(childId);
+        return ResponseEntity.ok(response);
     }
 
 
