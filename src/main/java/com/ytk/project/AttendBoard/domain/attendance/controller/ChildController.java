@@ -1,7 +1,9 @@
 package com.ytk.project.AttendBoard.domain.attendance.controller;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
+import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,6 +20,7 @@ import java.util.List;
 @Tag(name = "아이들 관련 API")
 public class ChildController {
     private final AbsService absService;
+    private final MidScheduleService midScheduleService;
 
     @Operation(
             summary = "센터 모든 아이들 조회",
@@ -86,14 +89,23 @@ public class ChildController {
         return ResponseEntity.ok(response);
     }
 
-    @Deprecated
     @Operation(
             summary = "중간 스케줄 등록",
-            description = "아이의 중간스케줄을 등록합니다."
+            description = "아이의 중간스케줄을 등록합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
     )
     @PostMapping("/{child_id}/mid")
-    public ResponseEntity<?> addMid(@PathVariable("child_id") Long childId){
-        return null;
+    public ResponseEntity<MidScheduleDTOs.MidScheduleDTO> addMid(
+            @PathVariable("child_id") Long childId,
+            @RequestBody MidScheduleDTOs.MidScheduleRequestDTO dto
+    ){
+        MidScheduleDTOs.MidScheduleDTO response = midScheduleService.registerMidSchedule(
+                childId,
+                dto.dayOfTheWeek(),
+                dto.startTime(),
+                dto.endTime()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @Operation(
