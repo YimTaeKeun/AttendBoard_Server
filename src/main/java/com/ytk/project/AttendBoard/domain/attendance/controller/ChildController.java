@@ -60,24 +60,30 @@ public class ChildController {
     }
 
 
-    @Deprecated
     @Operation(
             summary = "특정 아이의 결석 날짜를 지정합니다.",
-            description = "특정 아이의 결석 날짜를 지정합니다."
+            description = "특정 아이의 결석 날짜를 지정합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
     )
     @PostMapping("/{child_id}/absence")
-    public ResponseEntity<?> addAbsence(@PathVariable("child_id") Long childId){
-        return null;
+    public ResponseEntity<AttendanceDTOs.AbsenceDTO> addAbsence(
+            @PathVariable("child_id") Long childId,
+            @RequestBody AttendanceDTOs.AbsenceRequestDTO dto
+            ){
+        AttendanceDTOs.AbsenceDTO response = absService.registerAbsence(
+                childId, dto.startDate(), dto.endDate(), dto.memo()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @Deprecated
     @Operation(
             summary = "결석 날짜 리스트",
             description = "특정 아이의 다가오는 결석 날짜들을 조회합니다."
     )
     @GetMapping("/{child_id}/absence")
-    public ResponseEntity<?> getAbsList(@PathVariable("child_id") Long childId){
-        return null;
+    public ResponseEntity<List<AttendanceDTOs.AbsenceDTO>> getAbsList(@PathVariable("child_id") Long childId){
+        List<AttendanceDTOs.AbsenceDTO> response = absService.getChildModifiableAbsenceInfos(childId);
+        return ResponseEntity.ok(response);
     }
 
     @Deprecated

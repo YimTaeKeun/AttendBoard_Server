@@ -89,4 +89,17 @@ public class AttendanceDTOs {
             @Schema(description = "중간 등하원 스케줄")
             MidScheduleDTOs.MidScheduleDTO midSchedule
     ){}
+
+    public record AbsenceRequestDTO(
+            @NonNull
+            @NotNull
+            @Schema(description = "시작 날짜")
+            LocalDate startDate,
+            @NonNull
+            @NotNull
+            @Schema(description = "종료 날짜")
+            LocalDate endDate,
+            @Schema(description = "기타 메모 내용")
+            String memo
+    ){}
 }
