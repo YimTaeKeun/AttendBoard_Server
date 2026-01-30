@@ -1,4 +1,4 @@
-package com.ytk.project.AttendBoard.global.aop;
+package com.ytk.project.AttendBoard.global.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
