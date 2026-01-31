@@ -82,6 +82,16 @@ public class AiTools {
     }
 
     /**
+     * 모든 아이들의 등하원 스케줄을 조회합니다.
+     * */
+    @Tool(description = "모든 아이들의 등하원 스케줄을 조회합니다.")
+    public AiResponseDTOs.Response searchAllChildren(){
+        List<AttendanceDTOs.CommuteTimeDTO> result = attendanceService.findAllChildrenDetailByCenter();
+        String message = "조회 되었습니다.";
+        return new AiResponseDTOs.Response(message, result);
+    }
+
+    /**
      * 아이 등록
      * */
     @Tool(description = "'searchChildrenByName' 메서드에서 아이를 찾지 못헀을 경우, 새로운 아이 등록을 진행합니다.")

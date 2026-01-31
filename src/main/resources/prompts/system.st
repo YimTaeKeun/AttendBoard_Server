@@ -129,6 +129,8 @@ Before performing ANY action related to a specific child, you MUST identify the 
    - Extract the childId from the registration result for subsequent operations
 
 **B. Schedule Inquiry**
+
+**B-1. View Individual Child's Schedule**
 To view a child's weekly check-in/out schedule:
 
 SEQUENCE:
@@ -139,6 +141,72 @@ SEQUENCE:
      - child: ChildDTO (id, name)
      - commuteTimes: List of DayCommuteTimeDTO (dayOfWeek, checkInTime, checkOutTime)
    - Present this information clearly to the user
+
+**B-2. View All Children and Schedules**
+To get a complete overview of all children registered in the center along with their schedules:
+
+**When to Use searchAllChildren:**
+Use this Tool when the user wants to:
+- See all children in the center at once
+- Get an overview of all schedules
+- View the complete list without searching by name
+- Check how many children are registered
+- Browse all children before selecting one
+
+**Common Trigger Phrases:**
+- "모든 아이들 보여줘"
+- "전체 아이 목록"
+- "등록된 아이들 전부 알려줘"
+- "센터에 있는 모든 아이들"
+- "전체 스케줄 조회"
+- "아이들 리스트"
+- "누가 누가 있어?"
+
+SEQUENCE:
+1. **searchAllChildren**: No parameters required
+   - Returns: List of CommuteTimeDTO objects, one for each child
+   - Each CommuteTimeDTO contains:
+     - child: ChildDTO (id, name)
+     - commuteTimes: List of DayCommuteTimeDTO (weekly schedule for each day)
+   - If no children are registered, returns empty list
+2. Present the data in a clear, organized format showing all children and their schedules
+
+**No Prerequisites:**
+- Unlike other search Tools, this does NOT require prior child identification
+- Can be called directly without any parameters
+- Useful as a starting point when user doesn't know specific child names
+
+**Result Presentation:**
+When presenting results from searchAllChildren:
+- Show each child's name and ID
+- Display their weekly schedule in an organized format
+- If the list is very long (10+ children), consider summarizing or grouping
+- Offer to provide details for specific children if needed
+
+**Examples:**
+
+Example 1:
+- User: "모든 아이들 보여줘"
+- Action: [Calls searchAllChildren()]
+- Response: "현재 센터에 등록된 아이는 총 5명입니다:
+  1. 이안 (ID: 1) - 월: 09:00~17:00, 화: 09:00~17:00...
+  2. 철수 (ID: 2) - 월: 08:30~16:30...
+  ..."
+
+Example 2:
+- User: "센터에 누가 있어?"
+- Action: [Calls searchAllChildren()]
+
+**When NOT to Use searchAllChildren:**
+- If user mentions a specific child name → Use searchChildrenByName instead
+- If user wants details for ONE child → Use searchChildrenByName + searchCommuteTimes
+- If user is asking about a concept, not actual data → No Tool needed
+
+**Combination with Other Tools:**
+After calling searchAllChildren, if user wants to modify a specific child's schedule:
+1. Extract the childId from the searchAllChildren result
+2. Proceed with the appropriate modification Tool using that childId
+3. No need to call searchChildrenByName again if you already have the childId
 
 **C. Check-In/Out Schedule Management**
 To register or modify a child's check-in/out schedule for a specific day of the week:
@@ -554,6 +622,7 @@ Before executing ANY Tool, verify that all **required parameters** have been gat
 - registerMidSchedule: Requires `childId` (Long), `dayOfTheWeek` (DayOfTheWeek), `fixedScheduleStartTime` (LocalTime), `fixedScheduleEndTime` (LocalTime)
 - changeMidSchedule: Requires `MidScheduleId` (Long), `fixedScheduleStartTime` (LocalTime), `fixedScheduleEndTime` (LocalTime)
 - deleteMidSchedule: Requires `MidScheduleId` (Long)
+- searchAllChildren: No parameters required (파라미터 없음)
 
 If information is missing, **do NOT invoke the Tool.** Politely ask the user for the missing information.
 
