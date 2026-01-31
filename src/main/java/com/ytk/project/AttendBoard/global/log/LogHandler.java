@@ -15,13 +15,16 @@ public class LogHandler {
      * @param message 로그 메시지를 의미합니다.
      * */
     public static void printLog(Level level, String message, UnexpectedCustomException exception) {
+        printLog(level, message);
+        // 정확한 스택 트레이스 로그 찍음
+        log.debug("Stack Trace", exception);
+    }
+
+    public static void printLog(Level level, String message) {
         if (level == Level.ERROR) log.error(message);
         else if (level == Level.WARN) log.warn(message);
         else if (level == Level.INFO) log.info(message);
         else if (level == Level.DEBUG) log.debug(message);
         else if (level == Level.TRACE) log.trace(message);
-
-        // 정확한 스택 트레이스 로그 찍음
-        log.debug("Stack Trace", exception);
     }
 }
