@@ -1,5 +1,5 @@
 <configuration>
-    <property name="LOG_FILE" value="application.log"/>
+    <property name="LOG_FILE" value="./logs/application.log"/>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 
     <!-- 콘솔 출력 -->
