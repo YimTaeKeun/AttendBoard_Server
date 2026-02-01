@@ -17,7 +17,7 @@ public class LogHandler {
     public static void printLog(Level level, String message, UnexpectedCustomException exception) {
         printLog(level, message);
         // 정확한 스택 트레이스 로그 찍음
-        log.debug("Stack Trace", exception);
+        log.trace("Stack Trace", exception);
     }
 
     public static void printLog(Level level, String message) {
