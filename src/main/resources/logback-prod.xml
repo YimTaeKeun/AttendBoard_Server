@@ -14,7 +14,7 @@
         <file>${LOG_FILE}</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <!--            gz로 압축-->
-            <fileNamePattern>application.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>./logs/application.%d{yyyy-MM-dd}.log</fileNamePattern>
             <!--            위 패턴은 dd로 끝나니까 일 단위로 로깅 됨 (mm으로 끝나면 분단위로 롤링)-->
             <maxHistory>30</maxHistory>
         </rollingPolicy>
