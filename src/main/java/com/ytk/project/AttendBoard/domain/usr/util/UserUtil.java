@@ -6,6 +6,7 @@ import com.ytk.project.AttendBoard.domain.usr.dto.UserMapper;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
+import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.InternalServerException;
 import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
@@ -57,7 +58,9 @@ public class UserUtil {
      * */
     public Center getAffiliatedCenter(){
         CustomUserDetails authenticatedUser = getAuthenticatedUser(CustomUserDetails.class);
-        return authenticatedUser.getCenter();
+        Center center = authenticatedUser.getCenter();
+        if(center == null) throw new BadRequestException("소속 센터를 찾을 수 없습니다.");
+        return center;
     }
 
     /**
