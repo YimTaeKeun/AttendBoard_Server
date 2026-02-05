@@ -87,7 +87,7 @@ public class AttendanceDTOs {
             @Schema(description = "고정 등하원 스케줄")
             CommuteTimeDTO commutes,
             @Schema(description = "중간 등하원 스케줄")
-            MidScheduleDTOs.MidScheduleDTO midSchedule
+            MidScheduleDTOs.MidScheduleListDTO midSchedules
     ){}
 
     public record AbsenceRequestDTO(

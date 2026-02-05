@@ -65,7 +65,7 @@ public class ChildMapper {
         return commuteTimes.stream().map(this::toDayCommuteTimeDto).toList();
     }
 
-    public AttendanceDTOs.ChildDetailDTO toChildDetailDto(Child child, List<Absence> absences, MidSchedule midSchedule){
+    public AttendanceDTOs.ChildDetailDTO toChildDetailDto(Child child, List<Absence> absences, List<MidSchedule> midSchedules){
         Center center = child.getCenter();
 
         return new AttendanceDTOs.ChildDetailDTO(
@@ -78,12 +78,22 @@ public class ChildMapper {
                 ),
                 toAbsDto(absences),
                 toCoMuDto(child),
-                (midSchedule == null) ? null : new MidScheduleDTOs.MidScheduleDTO(
-                        null,
-                        midSchedule.getId(),
-                        midSchedule.getFixedScheduleStartTime(),
-                        midSchedule.getFixedScheduleEndTime()
-                )
+                toMidScheduleDto(child, midSchedules)
+        );
+    }
+
+    public MidScheduleDTOs.MidScheduleListDTO toMidScheduleDto(Child child, List<MidSchedule> midSchedules){
+        return new MidScheduleDTOs.MidScheduleListDTO(
+                toChildDto(child),
+                midSchedules.stream().map(this::toMidScheduleDto).toList()
+        );
+    }
+
+    public MidScheduleDTOs.MidScheduleDTO toMidScheduleDto(MidSchedule midSchedule){
+        return new MidScheduleDTOs.MidScheduleDTO(
+                midSchedule.getId(),
+                midSchedule.getFixedScheduleStartTime(),
+                midSchedule.getFixedScheduleEndTime()
         );
     }
 }

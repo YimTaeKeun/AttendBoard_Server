@@ -4,13 +4,14 @@ import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
 
 import java.time.LocalTime;
+import java.util.List;
 
 /**
  * 중간 스케줄에 의한 재등원 스케줄 관련 서비스
  * */
 public interface MidScheduleService {
     // 1.중간 스케줄을 탐색합니다.
-    MidScheduleDTOs.MidScheduleDTO searchMidScheduleByChildId(Long childId);
+    MidScheduleDTOs.MidScheduleListDTO searchMidScheduleByChildId(Long childId);
 
     // 2. 중간 스케줄을 등록합니다.
     // 해당 시간 대에 스케줄이 있는지 확인

@@ -76,7 +76,7 @@ public class AiTools {
     @Tool(description = "중간에 학원 등의 이유로 일시적으로 센터에서 벗어나는 '중간 스케줄'이 있는지 확인할 경우 사용합니다.")
     public AiResponseDTOs.Response searchMidScheduleInfo(AiRequestDTOs.SearchMidScheduleDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        MidScheduleDTOs.MidScheduleDTO result = midScService.searchMidScheduleByChildId(dto.childId());
+        MidScheduleDTOs.MidScheduleListDTO result = midScService.searchMidScheduleByChildId(dto.childId());
         String message = (result == null) ? "해당 아이의 중간 스케줄이 존재하지 않습니다." : "조회되었습니다.";
         return new AiResponseDTOs.Response(message, result);
     }

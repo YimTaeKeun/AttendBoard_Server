@@ -26,6 +26,10 @@ public class Child {
     @Column(nullable = false)
     private String childName;
 
+    // 재등원 시간
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MidSchedule> midSchedules = new ArrayList<>();
+
     // 고정 등원 시간
     @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CommuteTimes> commuteTimes = new ArrayList<>();

@@ -17,10 +17,10 @@ public class MidSchedule {
     private Long id;
 
     /**
-     * 한 아이는 반드시 하나의 재등원 스케줄만 가질 수 있습니다.
+     * 한 아이는 여러 개의 재등원 스케줄만 가질 수 있습니다.
      * */
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "child_id", unique = true) // 1대 1이기 때문에 반드시 unique 제약 조건을 걸어줍니다.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "child_id")
     private Child child;
 
     @Enumerated(EnumType.STRING)

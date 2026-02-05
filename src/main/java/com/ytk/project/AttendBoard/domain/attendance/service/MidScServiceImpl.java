@@ -1,6 +1,6 @@
 package com.ytk.project.AttendBoard.domain.attendance.service;
 
-import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.ChildMapper;
 import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.DayOfTheWeek;
@@ -14,25 +14,21 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class MidScServiceImpl implements MidScheduleService{
     private final ScheduleRepository midScRepo;
-    private final AbsService absService;
     private final ChildRepository childRepo;
+    private final ChildMapper childMapper;
+
     @Override
-    public MidScheduleDTOs.MidScheduleDTO searchMidScheduleByChildId(Long childId) {
-        MidSchedule schedule = midScRepo.findByChild_Id(childId).orElse(null);
-        if (schedule == null) return null;
-        AttendanceDTOs.ChildDTO child = absService.findById(childId);
-        return new MidScheduleDTOs.MidScheduleDTO(
-                child,
-                schedule.getId(),
-                schedule.getFixedScheduleStartTime(),
-                schedule.getFixedScheduleEndTime()
-        );
+    public MidScheduleDTOs.MidScheduleListDTO searchMidScheduleByChildId(Long childId) {
+        List<MidSchedule> schedules = midScRepo.findByChild_Id(childId);
+        Child child = childRepo.findById(childId).orElseThrow(() -> new BadRequestException("아이가 존재하지 않습니다."));
+        return childMapper.toMidScheduleDto(child, schedules);
     }
 
     @Override
@@ -50,12 +46,7 @@ public class MidScServiceImpl implements MidScheduleService{
                 fixedScheduleStartTime,
                 fixedScheduleEndTime
         ));
-        return new MidScheduleDTOs.MidScheduleDTO(
-                new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName()),
-                saved.getId(),
-                saved.getFixedScheduleStartTime(),
-                saved.getFixedScheduleEndTime()
-        );
+        return childMapper.toMidScheduleDto(saved);
     }
 
     @Override
@@ -63,14 +54,7 @@ public class MidScServiceImpl implements MidScheduleService{
         MidSchedule entity = findById(midScheduleId);
         if(fixedScheduleStartTime != null) entity.setFixedScheduleStartTime(fixedScheduleStartTime);
         if(fixedScheduleEndTime != null) entity.setFixedScheduleEndTime(fixedScheduleEndTime);
-        Child child = entity.getChild();
-        AttendanceDTOs.ChildDTO childDTO = new AttendanceDTOs.ChildDTO(child.getId(), child.getChildName());
-        return new MidScheduleDTOs.MidScheduleDTO(
-                childDTO,
-                entity.getId(),
-                entity.getFixedScheduleStartTime(),
-                entity.getFixedScheduleEndTime()
-        );
+        return childMapper.toMidScheduleDto(entity);
     }
 
     @Override

@@ -7,8 +7,6 @@ import com.ytk.project.AttendBoard.domain.attendance.repository.*;
 import com.ytk.project.AttendBoard.domain.attendance.util.AttendanceUtil;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
-import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
-import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -248,8 +246,8 @@ public class AbsServiceImpl implements AbsService {
         userUtil.validateTeacher();
         Child child = childRepository.findChildWithAll(childId).orElseThrow(() -> new ObjectNotFoundException("NOT FOUND"));
         util.validateAffiliatedCenterWithChild(child);
-        MidSchedule schedule = midScheduleRepository.findByChild_Id(childId).orElse(null);
+        List<MidSchedule> schedules = midScheduleRepository.findByChild_Id(childId);
         List<Absence> absences = absenceRepository.findUpcomingAbsences(child.getId());
-        return childMapper.toChildDetailDto(child, absences, schedule);
+        return childMapper.toChildDetailDto(child, absences, schedules);
     }
 }
