@@ -118,6 +118,16 @@ public class ChildController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(
+            summary = "원생 등록",
+            description = "센터 원생을 등록합니다."
+    )
+    @PostMapping("")
+    public ResponseEntity<AttendanceDTOs.ChildDTO> registerChild(@RequestBody AttendanceDTOs.ChildRegisterDTO dto){
+        AttendanceDTOs.ChildDTO childDTO = absService.registerChild(dto.name());
+        return ResponseEntity.status(HttpStatus.CREATED).body(childDTO);
+    }
+
 
 
 }

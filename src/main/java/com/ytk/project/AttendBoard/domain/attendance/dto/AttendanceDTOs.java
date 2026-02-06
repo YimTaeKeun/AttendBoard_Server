@@ -22,6 +22,11 @@ public class AttendanceDTOs {
             String name
     ){}
 
+    public record ChildRegisterDTO(
+            @Schema(description = "등록할 원생의 이름")
+            String name
+    ){}
+
     public record CommuteTimeDTO(
             @JsonPropertyDescription("등원 시간의 주인인 아이의 정보를 나타냅니다.")
             ChildDTO child,
