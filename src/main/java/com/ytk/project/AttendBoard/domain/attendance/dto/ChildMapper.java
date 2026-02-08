@@ -92,6 +92,7 @@ public class ChildMapper {
     public MidScheduleDTOs.MidScheduleDTO toMidScheduleDto(MidSchedule midSchedule){
         return new MidScheduleDTOs.MidScheduleDTO(
                 midSchedule.getId(),
+                midSchedule.getDayOfTheWeek(),
                 midSchedule.getFixedScheduleStartTime(),
                 midSchedule.getFixedScheduleEndTime()
         );

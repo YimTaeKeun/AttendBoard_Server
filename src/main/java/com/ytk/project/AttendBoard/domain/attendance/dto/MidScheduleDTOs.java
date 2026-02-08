@@ -13,6 +13,8 @@ public class MidScheduleDTOs {
     public record MidScheduleDTO(
             @JsonPropertyDescription("조회된 MidSchedule 엔티티의 id (pk)값입니다.")
             Long midScheduleId,
+            @JsonPropertyDescription("요일 정보를 의미합니다.")
+            DayOfTheWeek dayOfTheWeek,
             @JsonPropertyDescription("중간 스케줄 시작 시간을 의미합니다.")
             LocalTime fixedScheduleStartTime,
             @JsonPropertyDescription("중간 스케줄 마무리 뒤, 센터로 재등원 하는 시간을 의미합니다.")
