@@ -1,9 +1,11 @@
 package com.ytk.project.AttendBoard.domain.attendance.controller;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
+import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +23,7 @@ import java.util.List;
 public class ChildController {
     private final AbsService absService;
     private final MidScheduleService midScheduleService;
+    private final TodayCheckIOService tCioService;
 
     @Operation(
             summary = "센터 모든 아이들 조회",
@@ -120,12 +123,40 @@ public class ChildController {
 
     @Operation(
             summary = "원생 등록",
-            description = "센터 원생을 등록합니다."
+            description = "센터 원생을 등록합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
     )
     @PostMapping("")
     public ResponseEntity<AttendanceDTOs.ChildDTO> registerChild(@RequestBody AttendanceDTOs.ChildRegisterDTO dto){
         AttendanceDTOs.ChildDTO childDTO = absService.registerChild(dto.name());
         return ResponseEntity.status(HttpStatus.CREATED).body(childDTO);
+    }
+
+    @Operation(
+            summary = "임시 등/하원 등록",
+            description = "임시 등/하원 정보를 등록합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
+    )
+    @PostMapping("/flx-com")
+    public ResponseEntity<FlexibleCommuteDTOs.FlexibleCommuteDTO> registerFlexibleCommute(@RequestBody FlexibleCommuteDTOs.FlxComRequestDTO dto){
+        FlexibleCommuteDTOs.FlexibleCommuteDTO response = tCioService.registerOrChangeFlexibleCommuteTime(
+                dto.childId(),
+                dto.date(),
+                dto.checkInOutType(),
+                dto.time()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "임시 등/하원 정보 삭제",
+            description = "임시 등/하원 정보를 삭제 합니다.",
+            responses = {@ApiResponse(responseCode = "204")}
+    )
+    @DeleteMapping("/flx-com/{flx_id}")
+    public ResponseEntity<?> deleteFlexibleCommute(@PathVariable("flx_id") Long flxId){
+        tCioService.deleteFlexibleCommuteTime(flxId);
+        return ResponseEntity.noContent().build();
     }
 
 
