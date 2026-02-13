@@ -37,11 +37,11 @@ public class AiConfig {
         SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate(systemResource);
         // 날짜 포맷에 '요일(E요일)' 정보를 추가합니다.
         // 예시 출력: "2025-11-24 (Monday)" or "2025-11-24 (월요일)"
-        String currentDateWithDay = LocalDate.now().format(
-                DateTimeFormatter.ofPattern("yyyy-MM-dd (E요일)", Locale.KOREAN)
-        );
+//        String currentDateWithDay = LocalDate.now().format(
+//                DateTimeFormatter.ofPattern("yyyy-MM-dd (E요일)", Locale.KOREAN)
+//        );
         String systemPromptText = systemPromptTemplate.render(
-                Map.of("current_date", currentDateWithDay)
+//                Map.of("current_date", currentDateWithDay)
         );
         // 2. 채팅 메모리 설정
         // JDBC 리포지토리를 사용하여 대화 내용을 DB에 저장합니다.
