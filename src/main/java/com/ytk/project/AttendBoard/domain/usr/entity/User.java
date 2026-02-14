@@ -1,11 +1,15 @@
 package com.ytk.project.AttendBoard.domain.usr.entity;
 
+import com.ytk.project.AttendBoard.domain.alerter.entity.FCMToken;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.util.AuthReturnType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -31,6 +35,10 @@ public class User implements AuthReturnType {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "center_id")
     private Center center;
+
+    // 알림 발송을 위한 FCMToken
+    @OneToMany(mappedBy = "user")
+    private List<FCMToken> fcmTokens = new ArrayList<>();
 
 
     public boolean isAdmin() {
