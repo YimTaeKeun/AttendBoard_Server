@@ -5,7 +5,6 @@ import com.ytk.project.AttendBoard.domain.ai.dto.AiResponseDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
 import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
@@ -13,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Component
@@ -78,8 +76,18 @@ public class AiTools {
     @Tool(description = "중간에 학원 등의 이유로 일시적으로 센터에서 벗어나는 '중간 스케줄'이 있는지 확인할 경우 사용합니다.")
     public AiResponseDTOs.Response searchMidScheduleInfo(AiRequestDTOs.SearchMidScheduleDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        MidScheduleDTOs.MidScheduleDTO result = midScService.searchMidScheduleByChildId(dto.childId());
+        MidScheduleDTOs.MidScheduleListDTO result = midScService.searchMidScheduleByChildId(dto.childId());
         String message = (result == null) ? "해당 아이의 중간 스케줄이 존재하지 않습니다." : "조회되었습니다.";
+        return new AiResponseDTOs.Response(message, result);
+    }
+
+    /**
+     * 모든 아이들의 등하원 스케줄을 조회합니다.
+     * */
+    @Tool(description = "모든 아이들의 등하원 스케줄을 조회합니다.")
+    public AiResponseDTOs.Response searchAllChildren(){
+        List<AttendanceDTOs.CommuteTimeDTO> result = attendanceService.findAllChildrenDetailByCenter();
+        String message = "조회 되었습니다.";
         return new AiResponseDTOs.Response(message, result);
     }
 

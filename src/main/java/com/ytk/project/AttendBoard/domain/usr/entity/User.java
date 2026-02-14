@@ -1,8 +1,8 @@
 package com.ytk.project.AttendBoard.domain.usr.entity;
 
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
+import com.ytk.project.AttendBoard.domain.usr.util.AuthReturnType;
 import jakarta.persistence.*;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class User {
+public class User implements AuthReturnType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,6 +31,21 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "center_id")
     private Center center;
+
+
+    public boolean isAdmin() {
+        return role == UserRole.ADMIN || role == UserRole.ADMIN_TEACHER;
+    }
+
+    public boolean isTeacher() {
+        return role == UserRole.TEACHER
+                || role == UserRole.CENTER_DIRECTOR
+                || role == UserRole.ADMIN_TEACHER;
+    }
+
+    public boolean isCenterDirector() {
+        return role == UserRole.CENTER_DIRECTOR;
+    }
 
     public User(
         UserRole role,

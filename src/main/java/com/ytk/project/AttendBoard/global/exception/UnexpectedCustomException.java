@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 public abstract class UnexpectedCustomException extends RuntimeException {
     public UnexpectedCustomException(Level level, String message) {
         super(message);
-        LogHandler.printLog(level, message); // 로그 레벨에 맞게 출력합니다.
+        LogHandler.printLog(level, message, this); // 로그 레벨에 맞게 출력합니다.
     }
 
     public abstract String getExceptionCode();

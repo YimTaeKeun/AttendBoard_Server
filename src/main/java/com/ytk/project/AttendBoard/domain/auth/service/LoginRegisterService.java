@@ -7,6 +7,7 @@ import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.service.UserService;
+import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
 import com.ytk.project.AttendBoard.global.jwt.JwtUtil;
@@ -18,18 +19,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class LoginRegisterService {
+    // 최초 가입 시 기본 권한
+    private final UserRole DEFAULT_USER_ROLE = UserRole.CUSTOMER;
     private final Map<String, SocialLoginRegister> socialServices;
     private final UserRepository userRepository;
     private final UserService userService;
     private final UserMapper userMapper;
     private final TokenManager tokenManager;
     private final JwtUtil jwtUtil;
+    private final UserUtil userUtil;
 
     public AuthDTOs.AuthResponse loginOrRegister(AuthDTOs.SocialLoginRequest request){
         // 소셜 로그인 프로바이더 연결
@@ -49,7 +52,12 @@ public class LoginRegisterService {
         String accessToken = tokenManager.issueAccessToken(dto);
         String refreshToken = tokenManager.issueRefreshToken(dto);
         return new AuthDTOs.AuthResponse(
-                new AuthDTOs.TokenResponse(accessToken, refreshToken)
+                new AuthDTOs.TokenResponse(accessToken, refreshToken),
+                new AuthDTOs.UserResponse(
+                        dto.id(),
+                        dto.username(),
+                        dto.role()
+                )
         );
     }
 
@@ -57,7 +65,7 @@ public class LoginRegisterService {
 
         Claims claims = jwtUtil.verifyJwt(refreshToken); // 리프레시 토큰이 유효한가
         // 로그인한 사용자와 리프레시 토큰 소유자가 일치하는지 확인
-        if(!userService.getLoginUser().id().equals(Long.parseLong(claims.getSubject()))) {
+        if(!userUtil.getAuthenticatedUser(UserDTOs.UserServiceResponse.class).id().equals(Long.parseLong(claims.getSubject()))) {
             log.warn("제3자에 의한 리프레시 토큰 사용");
             throw new UnAuthorizedException("Invalid Refresh Token");
         }
@@ -76,7 +84,12 @@ public class LoginRegisterService {
         String accessTokenString = tokenManager.issueAccessToken(userDTO);
         String refreshTokenString = tokenManager.issueRefreshToken(userDTO);
         return new AuthDTOs.AuthResponse(
-                new AuthDTOs.TokenResponse(accessTokenString, refreshTokenString)
+                new AuthDTOs.TokenResponse(accessTokenString, refreshTokenString),
+                new AuthDTOs.UserResponse(
+                        userDTO.id(),
+                        userDTO.username(),
+                        userDTO.role()
+                )
         );
     }
 
@@ -87,13 +100,14 @@ public class LoginRegisterService {
     }
 
     private UserDTOs.UserServiceResponse getOrUploadUser(String providerName, AuthDTOs.UserServiceResponse response){
-        User user = userRepository.findBySocialUniqueIdAndRegisterService(response.socialUniqueId(), providerName)
+        User user = userRepository.findBySocialUniqueId(response.socialUniqueId())
                 .orElseGet(
                         () -> {
                             // 회원가입을 진행합니다.
+                            log.debug("회원가입 진행....");
                             return userService.save(
-                                    new UserDTOs.saveUserDTO(
-                                            UserRole.TEACHER, // 기본값은 Teacher
+                                    new UserDTOs.SaveUserDTO(
+                                            DEFAULT_USER_ROLE,
                                             response.userName(),
                                             response.socialUniqueId(),
                                             providerName

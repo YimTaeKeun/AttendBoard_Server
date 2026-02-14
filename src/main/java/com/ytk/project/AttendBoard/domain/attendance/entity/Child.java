@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,11 +26,15 @@ public class Child {
     @Column(nullable = false)
     private String childName;
 
+    // 재등원 시간
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MidSchedule> midSchedules = new ArrayList<>();
+
     // 고정 등원 시간
-    @OneToMany(mappedBy = "child")
+    @OneToMany(mappedBy = "child", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CommuteTimes> commuteTimes = new ArrayList<>();
 
-    @OneToMany(mappedBy = "child")
+    @OneToMany(mappedBy = "child",  cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Absence> absences = new ArrayList<>();
 
     public Child(String childName, Center center) {

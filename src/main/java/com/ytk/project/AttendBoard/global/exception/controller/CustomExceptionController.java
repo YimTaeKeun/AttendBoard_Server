@@ -2,10 +2,12 @@ package com.ytk.project.AttendBoard.global.exception.controller;
 
 import com.ytk.project.AttendBoard.global.exception.UnexpectedCustomException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.List;
  * */
 @RestControllerAdvice
 @RequiredArgsConstructor
+@Slf4j
 public class CustomExceptionController {
     private final Environment environment;
 
@@ -42,7 +45,14 @@ public class CustomExceptionController {
                 "INTERNAL SERVER ERROR",
                 exception
         );
+        log.error(exception.getMessage(), exception);
         return ResponseEntity.internalServerError().body(dto);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ExceptionDTO> handleNoResourceFoundException(NoResourceFoundException exception) {
+        log.warn("유효하지 않은 리소스 요청 및 차단: {}", exception.getMessage());
+        return ResponseEntity.notFound().build();
     }
 
     /**

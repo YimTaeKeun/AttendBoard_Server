@@ -1,6 +1,5 @@
 package com.ytk.project.AttendBoard.domain.attendance.entity;
 
-import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

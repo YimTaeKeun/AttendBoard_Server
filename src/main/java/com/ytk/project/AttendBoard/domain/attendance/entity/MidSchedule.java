@@ -1,13 +1,10 @@
 package com.ytk.project.AttendBoard.domain.attendance.entity;
 
-import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import jakarta.persistence.*;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Entity
@@ -20,9 +17,9 @@ public class MidSchedule {
     private Long id;
 
     /**
-     * 한 아이는 반드시 하나의 재등원 스케줄만 가질 수 있습니다.
+     * 한 아이는 여러 개의 재등원 스케줄만 가질 수 있습니다.
      * */
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "child_id")
     private Child child;
 

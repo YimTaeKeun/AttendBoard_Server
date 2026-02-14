@@ -1,32 +1,27 @@
 package com.ytk.project.AttendBoard.domain.attendance.service;
 
-import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.entity.*;
+import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
+import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
+import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.repository.ChildRepository;
-import com.ytk.project.AttendBoard.domain.attendance.repository.CommuteTimesRepository;
 import com.ytk.project.AttendBoard.domain.attendance.repository.TodayCheckInOutRepository;
-import com.ytk.project.AttendBoard.domain.center.entity.Center;
-import com.ytk.project.AttendBoard.domain.usr.entity.User;
-import com.ytk.project.AttendBoard.domain.usr.service.UserService;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class TodayCIOImpl implements TodayCheckIOService {
+    private final TCIOMapper mapper;
     private final TodayCheckInOutRepository tCioRepo;
     private final ChildRepository childRepo;
-    private final UserService userService;
 
     @Override
     public List<FlexibleCommuteDTOs.FlexibleCommuteDTO> getFlexibleCommuteTime(Long childId, LocalDate date) {
@@ -34,14 +29,7 @@ public class TodayCIOImpl implements TodayCheckIOService {
         List<TodayCheckInOut> flexibleCommuteTimes = tCioRepo.findAllByCheckDateIsAndChild_Id(date, childId);
         if(flexibleCommuteTimes.isEmpty()) return new ArrayList<>();
 
-        return flexibleCommuteTimes.stream().map(tci ->
-                new FlexibleCommuteDTOs.FlexibleCommuteDTO(
-                        tci.getId(),
-                        tci.getCheckDate(),
-                        tci.getCheckInOutType(),
-                        tci.getCheckTime()
-                )
-        ).toList();
+        return mapper.toDTO(flexibleCommuteTimes);
     }
 
     @Override
@@ -55,12 +43,7 @@ public class TodayCIOImpl implements TodayCheckIOService {
         tCio.setCheckTime(time);
         TodayCheckInOut saved = tCioRepo.save(tCio);// 객체 저장
 
-        return new FlexibleCommuteDTOs.FlexibleCommuteDTO(
-                tCio.getId(),
-                tCio.getCheckDate(),
-                tCio.getCheckInOutType(),
-                tCio.getCheckTime()
-        );
+        return mapper.toDTO(saved);
     }
 
     @Override
@@ -79,12 +62,5 @@ public class TodayCIOImpl implements TodayCheckIOService {
 
     public Child findChildById(Long childId){
         return childRepo.findById(childId).orElseThrow(() -> new ObjectNotFoundException("NOT FOUND"));
-    }
-
-
-    public Center getCenter(){
-        // 선생 유저 가져옴
-        User authenticatedUser = userService.getAuthenticatedUser();
-        return authenticatedUser.getCenter();
     }
 }

@@ -1,8 +1,9 @@
 package com.ytk.project.AttendBoard.domain.usr.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
+import com.ytk.project.AttendBoard.domain.usr.util.AuthReturnType;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
 public class UserDTOs {
@@ -16,10 +17,16 @@ public class UserDTOs {
             String username,
             String socialUniqueId,
             String registerService,
-            Center center
+            UserCenterDTO centerInfo
+    ) implements AuthReturnType {}
+
+    @Builder
+    public record UserCenterDTO(
+            Long id,
+            String centerName
     ){}
 
-    public record saveUserDTO(
+    public record SaveUserDTO(
             UserRole role,
             String username,
             String socialUniqueId,
@@ -31,11 +38,23 @@ public class UserDTOs {
      * */
     @Builder
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record responseUserDTO(
+    public record ResponseUserDTO(
             Long userId,
             UserRole role,
             String username,
             String registerService,
-            String centerName // 소속된 센터 이름
+            UserCenterDTO centerInfo
+    ){}
+
+    public record ChangeUserRoleDTO(
+            @Schema(description = "유저 아이디 입니다.")
+            Long userId,
+            @Schema(description = "ADMIN, ADMIN_TEACHER, TEACHER, CUSTOMER 중에 하나로 변경 가능합니다.")
+            UserRole role
+    ){}
+
+    public record RegisterCenterDTO(
+            @Schema(description = "등록 할 센터의 아이디입니다.")
+            Long centerId
     ){}
 }
