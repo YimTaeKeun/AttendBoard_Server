@@ -28,7 +28,7 @@ public class LoggingAOP {
         LogHandler.printLog(serviceLoggingLevel, "Executed Service Method: " + joinPoint.getSignature().getName() + ", Args: " + Arrays.toString(joinPoint.getArgs()));
     }
 
-    @Around("servicePointcut() || trackTimePointcut()")
+    @Around("(servicePointcut() || trackTimePointcut()) && !skipAOPLog()")
     public Object printServiceExecutedTime(ProceedingJoinPoint joinPoint) throws Throwable {
         long startTime = System.currentTimeMillis();
         // 실행 시작
@@ -67,4 +67,7 @@ public class LoggingAOP {
 
     @Pointcut("@annotation(com.ytk.project.AttendBoard.global.log.TrackTime)")
     private void trackTimePointcut(){}
+
+    @Pointcut("@annotation(com.ytk.project.AttendBoard.global.log.SkipAOPLog)")
+    private void skipAOPLog(){}
 }

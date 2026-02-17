@@ -5,10 +5,12 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.Notification;
 import com.ytk.project.AttendBoard.domain.alerter.entity.FCMToken;
+import com.ytk.project.AttendBoard.domain.alerter.repository.FCMTokenRepository;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
 import com.ytk.project.AttendBoard.global.exception.InternalServerException;
+import com.ytk.project.AttendBoard.global.log.SkipAOPLog;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ public class AlerterService {
     private final UserRepository userRepo;
     private final UserUtil userUtil;
     private final FirebaseMessaging firebaseMessaging;
+    private final FCMTokenRepository fcmTokenRepo;
 
 
     public void alert(String token, String title, String body){
@@ -34,11 +37,15 @@ public class AlerterService {
         }
     }
 
+    @SkipAOPLog
     public void alert(User user, String title, String body){
-        List<FCMToken> userTokens = user.getFcmTokens();
+        log.debug("user: {} 알림 발송", user.getUsername());
+        List<FCMToken> userTokens = fcmTokenRepo.findByUser(user);
+        if(userTokens.isEmpty()) return;
         userTokens.forEach(fcmToken -> alert(fcmToken.getToken(), title, body));
     }
 
+    @SkipAOPLog
     public void alert(List<User> users, String title, String body){
         users.forEach(user -> alert(user, title, body));
     }

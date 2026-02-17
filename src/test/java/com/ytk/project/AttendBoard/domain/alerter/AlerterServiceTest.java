@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.domain.alerter;
 
 import com.ytk.project.AttendBoard.domain.alerter.entity.FCMToken;
+import com.ytk.project.AttendBoard.domain.alerter.repository.FCMTokenRepository;
 import com.ytk.project.AttendBoard.domain.alerter.service.AlerterService;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
@@ -22,6 +23,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
         FirebaseConfig.class
 })
 public class AlerterServiceTest {
+    @MockitoBean
+    private FCMTokenRepository fcmTokenRepository;
 
     @MockitoBean
     private UserRepository userRepository;

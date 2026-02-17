@@ -13,7 +13,7 @@ public class SchedularConfig {
     public TaskScheduler taskScheduler(){
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(10); // 동시 처리 가능한 스케줄 수
-        scheduler.setThreadNamePrefix("Auto Run Task - ");
+        scheduler.setThreadNamePrefix("RunTask - ");
         scheduler.initialize();
         return scheduler;
     }
