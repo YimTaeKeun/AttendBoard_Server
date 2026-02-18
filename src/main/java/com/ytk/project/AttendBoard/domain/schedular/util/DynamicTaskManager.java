@@ -7,6 +7,9 @@ import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -26,6 +29,11 @@ public class DynamicTaskManager {
     /**
      * 스케줄 등록
      * */
+    public void uploadSchedule(Runnable task, String scheduleId, LocalDateTime scheduleTime){
+        Instant scheduleTimeInstant = scheduleTime.atZone(ZoneId.of("Asia/Seoul")).toInstant();
+        uploadSchedule(task, scheduleId, scheduleTimeInstant);
+    }
+
     public void uploadSchedule(Runnable task, String scheduleId, Instant scheduleTime){
         ScheduledFuture<?> futureTask = taskScheduler.schedule(task, scheduleTime);
         scheduledTasks.put(scheduleId, futureTask);

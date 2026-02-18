@@ -7,6 +7,7 @@ import com.ytk.project.AttendBoard.domain.attendance.repository.ScheduleReposito
 import com.ytk.project.AttendBoard.domain.attendance.util.AttendanceUtil;
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.schedular.util.DynamicTaskManager;
+import com.ytk.project.AttendBoard.domain.schedular.util.ScheduleTaskHelper;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,8 +50,12 @@ public class MidScheduleTask {
     }
 
     private void uploadMidSchedule(boolean isStart, LocalTime scheduleTime, MidSchedule midSchedule){
-        LocalDateTime dateTime = generateMinusDateTime(scheduleTime);
-        String taskId = generateTaskId(isStart, dateTime, midSchedule.getId());
+        LocalDateTime dateTime = ScheduleTaskHelper.generateBeforeLocalDateTime(LocalDate.now(), scheduleTime, midSchedule.getId());
+        String taskId = ScheduleTaskHelper.generateTaskId(
+                (isStart) ? startTaskPrefix : endTaskPrefix,
+                dateTime,
+                midSchedule.getId()
+        );
         Child child = midSchedule.getChild();
         Center center = child.getCenter();
         List<User> users = center.getAdmins();
@@ -67,19 +72,6 @@ public class MidScheduleTask {
                 scheduleTimeInstant
         );
         log.info("task: {} 등록 완료.", taskId);
-    }
-
-    private String generateTaskId(boolean isStart, LocalDateTime dateTime, Long midScheduleId){
-        return String.format(
-                "%s_%s_%d",
-                isStart ? startTaskPrefix : endTaskPrefix,
-                dateTime.format(DateTimeFormatter.ISO_DATE_TIME),
-                midScheduleId
-        );
-    }
-
-    private LocalDateTime generateMinusDateTime(LocalTime localTime){
-        return LocalDateTime.of(LocalDateTime.now().toLocalDate(), localTime).minusMinutes(minusMinutes);
     }
 
 }
