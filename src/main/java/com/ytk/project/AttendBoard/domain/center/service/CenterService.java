@@ -14,7 +14,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CenterService {
     private final CenterRepository centerRepo;
-    private final CenterMapper mapper;
     private final UserUtil userUtil;
 
     /**
