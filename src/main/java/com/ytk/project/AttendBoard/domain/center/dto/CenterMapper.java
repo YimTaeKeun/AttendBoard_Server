@@ -12,11 +12,7 @@ public class CenterMapper {
         return new CenterDTOs.CenterDTO(center.getId(), center.getCenterName(), center.getCenterAddress());
     }
 
-    public List<CenterDTOs.CenterDTO> toDTOs(List<Center> centers){
+    public List<CenterDTOs.CenterDTO> toDTO(List<Center> centers){
         return centers.stream().map(this::toDTO).toList();
-    }
-
-    public Center toEntity(CenterDTOs.CreateCenterDTO dto){
-        return new Center(dto.name(), dto.address());
     }
 }
