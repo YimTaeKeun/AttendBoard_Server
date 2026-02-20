@@ -26,13 +26,6 @@ public class UserDTOs {
             String centerName
     ){}
 
-    public record SaveUserDTO(
-            UserRole role,
-            String username,
-            String socialUniqueId,
-            String registerService
-    ){}
-
     /**
      * 사용자에게 표시되는 DTO를 의미합니다.
      * */

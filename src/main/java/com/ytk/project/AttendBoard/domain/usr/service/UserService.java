@@ -2,19 +2,12 @@ package com.ytk.project.AttendBoard.domain.usr.service;
 
 import com.ytk.project.AttendBoard.domain.center.entity.Center;
 import com.ytk.project.AttendBoard.domain.center.repository.CenterRepository;
-import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
-import com.ytk.project.AttendBoard.domain.usr.dto.UserMapper;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.domain.usr.repository.UserRepository;
 import com.ytk.project.AttendBoard.domain.usr.util.UserUtil;
-import com.ytk.project.AttendBoard.global.authentication.CustomUserDetails;
-import com.ytk.project.AttendBoard.global.exception.Forbidden;
 import com.ytk.project.AttendBoard.global.exception.ObjectNotFoundException;
-import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,35 +16,37 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
     private final UserRepository userRepository;
     private final CenterRepository centerRepo;
-    private final UserMapper mapper;
-
     private final UserUtil userUtil;
 
-    public User save(UserDTOs.SaveUserDTO dto){
+    /**
+     * 유저 저장
+     * */
+    public User save(UserRole role, String username, String socialUniqueId, String registerService){
         // 유저 역할이 null로 입력이 된다면 기본 CUSTOMER로 설정
-        if(dto.role() == null) dto = new UserDTOs.SaveUserDTO(
-                UserRole.CUSTOMER,
-                dto.username(),
-                dto.socialUniqueId(),
-                dto.registerService());
-
         return userRepository.save(
-                mapper.toEntity(dto)
+                new User(
+                        (role == null) ? UserRole.CUSTOMER : role,
+                        username,
+                        socialUniqueId,
+                        registerService
+                )
         );
     }
 
-    // 유저 권한 변경
+    /**
+     * 유저의 권한을 변경합니다.
+     * */
     @Transactional
-    public UserDTOs.ResponseUserDTO changeRole(Long userId, UserRole role){
+    public User changeRole(Long userId, UserRole role){
         userUtil.validateAdmin();
         User targetUser = userRepository.findById(userId).orElseThrow(() -> new ObjectNotFoundException("USER NOT FOUND"));
         targetUser.setRole(role);
-        return mapper.toResponseDto(targetUser);
+        return targetUser;
     }
 
     // 유저 센터 소속 변경
     @Transactional
-    public UserDTOs.ResponseUserDTO registerOrChangeCenter(Long centerId){
+    public User registerOrChangeCenter(Long centerId){
         // 소속 센터 변경의 경우 관리자 이상 권한이 필요합니다.
         // 센터 정보를 등록합니다.
         Center center = centerRepo.findById(centerId)
@@ -62,7 +57,8 @@ public class UserService {
             userUtil.validateAdmin();
         }
         user.setCenter(center);
-        return mapper.toResponseDto(userRepository.save(user));
+        userRepository.save(user);
+        return user;
     }
 
 
@@ -81,13 +77,11 @@ public class UserService {
         userRepository.deleteById(userId);
     }
 
-    public UserDTOs.UserServiceResponse findById(Long id){
-        return mapper.toServiceDto(userRepository.findById(id).orElseThrow(
-                () -> new ObjectNotFoundException("USER NOT FOUND")
-        ));
+    public User findById(Long id){
+        return userUtil.findUserById(id);
     }
 
-    public UserDTOs.UserServiceResponse getLoginUser(){
-        return userUtil.getAuthenticatedUser(UserDTOs.UserServiceResponse.class);
+    public User getLoginUser(){
+        return userUtil.getAuthenticatedUser(User.class);
     }
 }

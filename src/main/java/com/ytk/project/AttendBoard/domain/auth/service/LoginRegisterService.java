@@ -79,7 +79,9 @@ public class LoginRegisterService {
         Long userId = Long.parseLong(claims.getSubject());
         // 기존 리프레시 토큰 삭제
         tokenManager.deleteRefreshToken(refreshToken);
-        UserDTOs.UserServiceResponse userDTO = userService.findById(userId);
+        User user = userService.findById(userId);
+        //TODO: 임시적으로 DTO로 대체. 토큰 발급도 유저 엔티티로도 가능하게 설계할 것
+        UserDTOs.UserServiceResponse userDTO = userMapper.toServiceDto(user);
         // 새로운 액세스 리프레시 토큰 발급
         String accessTokenString = tokenManager.issueAccessToken(userDTO);
         String refreshTokenString = tokenManager.issueRefreshToken(userDTO);
@@ -106,12 +108,10 @@ public class LoginRegisterService {
                             // 회원가입을 진행합니다.
                             log.debug("회원가입 진행....");
                             return userService.save(
-                                    new UserDTOs.SaveUserDTO(
-                                            DEFAULT_USER_ROLE,
-                                            response.userName(),
-                                            response.socialUniqueId(),
-                                            providerName
-                                    )
+                                    DEFAULT_USER_ROLE,
+                                    response.userName(),
+                                    response.socialUniqueId(),
+                                    providerName
                             );
                         }
                 );

@@ -41,13 +41,4 @@ public class UserMapper {
                 )
                 .build();
     }
-
-    public User toEntity(UserDTOs.SaveUserDTO dto) {
-        return new User(
-                dto.role(),
-                dto.username(),
-                dto.socialUniqueId(),
-                dto.registerService()
-        );
-    }
 }

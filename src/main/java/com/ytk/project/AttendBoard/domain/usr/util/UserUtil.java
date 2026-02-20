@@ -49,7 +49,7 @@ public class UserUtil {
         throw new InternalServerException("TypeCasting Error");
     }
 
-    private User findUserById(Long id){
+    public User findUserById(Long id){
         return userRepository.findById(id).orElseThrow(()->new UnAuthorizedException("User Not Found"));
     }
 
