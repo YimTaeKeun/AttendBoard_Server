@@ -1,8 +1,12 @@
 package com.ytk.project.AttendBoard.domain.admin.controller;
 
 import com.ytk.project.AttendBoard.domain.admin.dto.AdminDTOs;
+import com.ytk.project.AttendBoard.domain.admin.dto.DTOMapper;
+import com.ytk.project.AttendBoard.domain.admin.entity.RequestMessage;
 import com.ytk.project.AttendBoard.domain.admin.service.AdminService;
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
+import com.ytk.project.AttendBoard.domain.usr.dto.UserMapper;
+import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.global.exception.BadRequestException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,6 +23,7 @@ import java.util.List;
 @Tag(name = "관리자 API", description = "관리자와 관련된 API")
 public class AdminController {
     private final AdminService adminService;
+    private final DTOMapper mapper;
 
     @Operation(
             summary = "관리자에게 요청",
@@ -28,7 +33,8 @@ public class AdminController {
     public ResponseEntity<AdminDTOs.ReqMessageResponseDTO> registerRM(
             @RequestBody AdminDTOs.RegisterRMDto dto
     ){
-        AdminDTOs.ReqMessageResponseDTO response = adminService.registerRM(dto.requestType(), dto.userId(), dto.memo());
+        RequestMessage responseRaw = adminService.registerRM(dto.requestType(), dto.userId(), dto.memo());
+        AdminDTOs.ReqMessageResponseDTO response = mapper.toRMDto(responseRaw);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -41,7 +47,8 @@ public class AdminController {
             @PathVariable Long rmId,
             @RequestBody AdminDTOs.UpdateRMDto dto
     ){
-        AdminDTOs.ReqMessageResponseDTO response = adminService.changeStatus(rmId, dto.status(), dto.memo());
+        RequestMessage responseRaw = adminService.changeStatus(rmId, dto.status(), dto.memo());
+        AdminDTOs.ReqMessageResponseDTO response = mapper.toRMDto(responseRaw);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -51,7 +58,8 @@ public class AdminController {
     )
     @GetMapping("/request")
     public ResponseEntity<List<AdminDTOs.ShortReqMessageDTO>> requestRM(){
-        List<AdminDTOs.ShortReqMessageDTO> response = adminService.getAllRequestMessage();
+        List<RequestMessage> responseRaw = adminService.getAllRequestMessage();
+        List<AdminDTOs.ShortReqMessageDTO> response = mapper.toShortRMDto(responseRaw);
         return ResponseEntity.ok(response);
     }
 
@@ -61,7 +69,8 @@ public class AdminController {
     )
     @GetMapping("/users")
     public ResponseEntity<List<UserDTOs.ResponseUserDTO>> getAllUsers(){
-        List<UserDTOs.ResponseUserDTO> response = adminService.getAllUser();
+        List<User> responseRaw = adminService.getAllUser();
+        List<UserDTOs.ResponseUserDTO> response = mapper.toUserDto(responseRaw);
         return ResponseEntity.ok(response);
     }
 
@@ -74,7 +83,8 @@ public class AdminController {
             ){
         if(dto.userId() == null) throw new BadRequestException("유저 아이디 필요");
 
-        UserDTOs.ResponseUserDTO response = adminService.changeUserInfo(dto.userId(), dto.username(), dto.centerId(), dto.role());
+        User responseRaw = adminService.changeUserInfo(dto.userId(), dto.username(), dto.centerId(), dto.role());
+        UserDTOs.ResponseUserDTO response = mapper.toUserDto(responseRaw);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
