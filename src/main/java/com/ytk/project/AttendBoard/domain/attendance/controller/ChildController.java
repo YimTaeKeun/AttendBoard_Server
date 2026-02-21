@@ -1,9 +1,7 @@
 package com.ytk.project.AttendBoard.domain.attendance.controller;
 
-import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
+import com.ytk.project.AttendBoard.domain.attendance.dto.*;
+import com.ytk.project.AttendBoard.domain.attendance.entity.MidSchedule;
 import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
@@ -27,6 +25,7 @@ public class ChildController {
     private final MidScheduleService midScheduleService;
     private final TodayCheckIOService tCioService;
     private final TCIOMapper tcioMapper;
+    private final ChildMapper childMapper;
 
     @Operation(
             summary = "센터 모든 아이들 조회",
@@ -105,12 +104,13 @@ public class ChildController {
             @PathVariable("child_id") Long childId,
             @RequestBody MidScheduleDTOs.MidScheduleRequestDTO dto
     ){
-        MidScheduleDTOs.MidScheduleDTO response = midScheduleService.registerMidSchedule(
+        MidSchedule responseRaw = midScheduleService.registerMidSchedule(
                 childId,
                 dto.dayOfTheWeek(),
                 dto.startTime(),
                 dto.endTime()
         );
+        MidScheduleDTOs.MidScheduleDTO response = childMapper.toMidScheduleDto(responseRaw);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

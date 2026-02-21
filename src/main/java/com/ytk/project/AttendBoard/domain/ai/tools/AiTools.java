@@ -2,10 +2,8 @@ package com.ytk.project.AttendBoard.domain.ai.tools;
 
 import com.ytk.project.AttendBoard.domain.ai.dto.AiRequestDTOs;
 import com.ytk.project.AttendBoard.domain.ai.dto.AiResponseDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
+import com.ytk.project.AttendBoard.domain.attendance.dto.*;
+import com.ytk.project.AttendBoard.domain.attendance.entity.MidSchedule;
 import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
@@ -23,6 +21,7 @@ public class AiTools {
     private final TodayCheckIOService tCioService;
     private final MidScheduleService midScService;
     private final TCIOMapper tcioMapper;
+    private final ChildMapper childMapper;
 
     /**
      * 이름을 바탕으로 아이를 탐색합니다.
@@ -152,9 +151,10 @@ public class AiTools {
     @Tool(description = "중간에 학원 등의 이유로 일시적으로 센터에서 벗어나는 '중간 스케줄' 엔티티를 등록하기 위해 사용합니다.")
     public AiResponseDTOs.Response registerMidSchedule(AiRequestDTOs.RegisterMidScheduleDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        MidScheduleDTOs.MidScheduleDTO result = midScService.registerMidSchedule(dto.childId(), dto.dayOfTheWeek(), dto.fixedScheduleStartTime(), dto.fixedScheduleEndTime());
+        MidSchedule responseRaw = midScService.registerMidSchedule(dto.childId(), dto.dayOfTheWeek(), dto.fixedScheduleStartTime(), dto.fixedScheduleEndTime());
+        MidScheduleDTOs.MidScheduleDTO response = childMapper.toMidScheduleDto(responseRaw);
         String message = "등록되었습니다.";
-        return new AiResponseDTOs.Response(message, result);
+        return new AiResponseDTOs.Response(message, response);
     }
 
     /**
@@ -163,9 +163,10 @@ public class AiTools {
     @Tool(description = "중간에 학원 등의 이유로 일시적으로 센터에서 벗어나는 '중간 스케줄'이 있을 경우 해당 엔티티 정보를 변경하기 위해 사용합니다.")
     public AiResponseDTOs.Response changeMidSchedule(AiRequestDTOs.ChangeMidScheduleDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        MidScheduleDTOs.MidScheduleDTO result = midScService.changeMidSchedule(dto.MidScheduleId(), dto.fixedScheduleStartTime(), dto.fixedScheduleEndTime());
+        MidSchedule responseRaw = midScService.changeMidSchedule(dto.MidScheduleId(), dto.fixedScheduleStartTime(), dto.fixedScheduleEndTime());
+        MidScheduleDTOs.MidScheduleDTO response = childMapper.toMidScheduleDto(responseRaw);
         String message = "변경되었습니다.";
-        return new AiResponseDTOs.Response(message, result);
+        return new AiResponseDTOs.Response(message, response);
     }
 
     /**
