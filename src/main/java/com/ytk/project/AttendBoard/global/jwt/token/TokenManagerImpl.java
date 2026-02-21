@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.global.jwt.token;
 
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
+import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.global.config.JwtConfiguration;
 import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
 import com.ytk.project.AttendBoard.global.exception.ValidationException;
@@ -37,13 +38,13 @@ public class TokenManagerImpl implements TokenManager{
 
 
     @Override
-    public String issueAccessToken(UserDTOs.UserServiceResponse userDTO) {
-        return jwtUtil.generateJwt(getClaims(TOKEN_TYPE.ACCESS_TOKEN, userDTO));
+    public String issueAccessToken(User user) {
+        return jwtUtil.generateJwt(getClaims(TOKEN_TYPE.ACCESS_TOKEN, user));
     }
 
     @Override
-    public String issueRefreshToken(UserDTOs.UserServiceResponse userDTO) {
-        Claims claims = getClaims(TOKEN_TYPE.REFRESH_TOKEN, userDTO);
+    public String issueRefreshToken(User user) {
+        Claims claims = getClaims(TOKEN_TYPE.REFRESH_TOKEN, user);
         String token = jwtUtil.generateJwt(claims);
         refreshTokenRepository.save(new RefreshToken(token, claims.getId()));
         return token;
@@ -59,12 +60,12 @@ public class TokenManagerImpl implements TokenManager{
         refreshTokenRepository.delete(tokenEntity); // 토큰 엔티티 삭제
     }
 
-    private Claims getClaims(TOKEN_TYPE tokenType, UserDTOs.UserServiceResponse userDTO) {
+    private Claims getClaims(TOKEN_TYPE tokenType, User user) {
         Date now = new Date();
         Date expTime;
         Claims claims = Jwts.claims();
 
-        claims.setSubject(String.valueOf(userDTO.id())); // 사용자 서버 pk를 식별자로
+        claims.setSubject(String.valueOf(user.getId())); // 사용자 서버 pk를 식별자로
 
         if(tokenType == TOKEN_TYPE.ACCESS_TOKEN) expTime = new Date(now.getTime() + conf.getAccessTokenValidationPeriod());
         else expTime = new Date(now.getTime() + conf.getRefreshTokenValidationPeriod());

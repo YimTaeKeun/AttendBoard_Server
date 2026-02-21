@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.global.jwt.token;
 
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
+import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import io.jsonwebtoken.Claims;
 
 /**
@@ -9,16 +10,16 @@ import io.jsonwebtoken.Claims;
  * */
 public interface TokenManager {
     /**
-     * UserDTO를 바탕으로 액세스 토큰을 발급합니다.
-     * @param userDTO 발급할 대상 user 정보입니다.
+     * User를 바탕으로 액세스 토큰을 발급합니다.
+     * @param user 발급할 대상 user 정보입니다.
      * */
-    String issueAccessToken(UserDTOs.UserServiceResponse userDTO);
+    String issueAccessToken(User user);
 
     /**
-     * UserDTO를 바탕으로 리프레쉬 토큰을 발급합니다.
-     * @param userDTO 발급할 대상 user 정보입니다.
+     * User를 바탕으로 리프레쉬 토큰을 발급합니다.
+     * @param user 발급할 대상 user 정보입니다.
      * */
-    String issueRefreshToken(UserDTOs.UserServiceResponse userDTO);
+    String issueRefreshToken(User user);
 
 
 

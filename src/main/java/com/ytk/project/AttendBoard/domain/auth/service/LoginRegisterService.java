@@ -43,20 +43,22 @@ public class LoginRegisterService {
 
         // 소셜 로그인 된 사용자가 서비스 DB에 있는 사용자인지 확인
         // DB에 사용자가 없으면 회원가입 진행
-        UserDTOs.UserServiceResponse dto = getOrUploadUser(
+        User user = getOrUploadUser(
                 request.service(),
                 response
         );
 
         // 로그인 토큰 반환
-        String accessToken = tokenManager.issueAccessToken(dto);
-        String refreshToken = tokenManager.issueRefreshToken(dto);
+        String accessToken = tokenManager.issueAccessToken(user);
+        String refreshToken = tokenManager.issueRefreshToken(user);
+
+        // 반환 값이 많기 때문에 DTO로 반환
         return new AuthDTOs.AuthResponse(
                 new AuthDTOs.TokenResponse(accessToken, refreshToken),
                 new AuthDTOs.UserResponse(
-                        dto.id(),
-                        dto.username(),
-                        dto.role()
+                        user.getId(),
+                        user.getUsername(),
+                        user.getRole()
                 )
         );
     }
@@ -83,8 +85,8 @@ public class LoginRegisterService {
         //TODO: 임시적으로 DTO로 대체. 토큰 발급도 유저 엔티티로도 가능하게 설계할 것
         UserDTOs.UserServiceResponse userDTO = userMapper.toServiceDto(user);
         // 새로운 액세스 리프레시 토큰 발급
-        String accessTokenString = tokenManager.issueAccessToken(userDTO);
-        String refreshTokenString = tokenManager.issueRefreshToken(userDTO);
+        String accessTokenString = tokenManager.issueAccessToken(user);
+        String refreshTokenString = tokenManager.issueRefreshToken(user);
         return new AuthDTOs.AuthResponse(
                 new AuthDTOs.TokenResponse(accessTokenString, refreshTokenString),
                 new AuthDTOs.UserResponse(
@@ -101,8 +103,8 @@ public class LoginRegisterService {
         return socialLoginRegister;
     }
 
-    private UserDTOs.UserServiceResponse getOrUploadUser(String providerName, AuthDTOs.UserServiceResponse response){
-        User user = userRepository.findBySocialUniqueId(response.socialUniqueId())
+    private User getOrUploadUser(String providerName, AuthDTOs.UserServiceResponse response){
+        return userRepository.findBySocialUniqueId(response.socialUniqueId())
                 .orElseGet(
                         () -> {
                             // 회원가입을 진행합니다.
@@ -115,6 +117,5 @@ public class LoginRegisterService {
                             );
                         }
                 );
-        return userMapper.toServiceDto(user);
     }
 }

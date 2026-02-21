@@ -1,6 +1,7 @@
 package com.ytk.project.AttendBoard.global.jwt.token;
-import com.ytk.project.AttendBoard.domain.center.entity.Center;
+
 import com.ytk.project.AttendBoard.domain.usr.dto.UserDTOs;
+import com.ytk.project.AttendBoard.domain.usr.entity.User;
 import com.ytk.project.AttendBoard.domain.usr.entity.UserRole;
 import com.ytk.project.AttendBoard.global.config.JwtConfiguration;
 import com.ytk.project.AttendBoard.global.exception.UnAuthorizedException;
@@ -17,7 +18,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
@@ -38,11 +40,12 @@ class TokenManagerImplTest {
     @InjectMocks
     private TokenManagerImpl tokenManager;
 
-    private UserDTOs.UserServiceResponse testUser;
+    private UserDTOs.UserServiceResponse testUserDTO;
+    private User testUser;
 
     @BeforeEach
     void setUp() {
-        testUser = new UserDTOs.UserServiceResponse(
+        testUserDTO = new UserDTOs.UserServiceResponse(
                 1L,
                 UserRole.TEACHER,
                 "testUser",
@@ -52,6 +55,12 @@ class TokenManagerImplTest {
                         5L,
                         ""
                 )
+        );
+        testUser = new User(
+                UserRole.TEACHER,
+                "testUser",
+                "test-social-id",
+                "kakaoWeb"
         );
     }
 
@@ -265,7 +274,7 @@ class TokenManagerImplTest {
         // given
         given(jwtConfiguration.getAccessTokenValidationPeriod()).willReturn(3600000L);
         given(jwtUtil.generateJwt(argThat(claims ->
-                claims.getSubject().equals(String.valueOf(testUser.id()))
+                claims.getSubject().equals(String.valueOf(testUser.getId()))
         ))).willReturn("token");
 
         // when
