@@ -44,19 +44,12 @@ public class AbsServiceImpl implements AbsService {
     private final ScheduleRepository midScheduleRepository;
 
     @Override
-    public List<AttendanceDTOs.ChildDTO> searchChildrenByName(String name) {
+    public List<Child> searchChildrenByName(String name) {
         Center center = userUtil.getAffiliatedCenter();
-        List<Child> children =  childRepository.findAllByCenter_IdAndChildNameContaining(
+        return childRepository.findAllByCenter_IdAndChildNameContaining(
                 center.getId(),
                 name
         );
-        return childMapper.toChildDto(children);
-    }
-
-    @Override
-    public AttendanceDTOs.ChildDTO findById(Long id) {
-        Child child = findChildById(id);
-        return childMapper.toChildDto(child);
     }
 
     @Override
@@ -66,42 +59,37 @@ public class AbsServiceImpl implements AbsService {
     }
 
     @Override
-    public List<AttendanceDTOs.ChildDTO> searchChildrenByCenter() {
+    public List<Child> searchChildrenByCenter() {
         Center center = userUtil.getAffiliatedCenter();
-        List<Child> children =  childRepository.findAllByCenter_Id(
+        return childRepository.findAllByCenter_Id(
                 center.getId()
         );
-        return childMapper.toChildDto(children);
     }
 
     @Override
-    public List<AttendanceDTOs.AbsenceDTO> findAllTodayAbsentChildren() {
-        List<Absence> absences = absenceRepository.findTodayAbsentChildrenByCenterId(userUtil.getAffiliatedCenter().getId(), LocalDate.now());
-        return childMapper.toAbsDto(absences);
+    public List<Absence> findAllTodayAbsentChildren() {
+        return absenceRepository.findTodayAbsentChildrenByCenterId(
+                userUtil.getAffiliatedCenter().getId(),
+                LocalDate.now()
+        );
     }
 
     @Override
-    public List<AttendanceDTOs.AbsenceDTO> getChildModifiableAbsenceInfos(Long childId) {
-        List<Absence> absences = absenceRepository.findUpcomingAbsences(childId);
-        return childMapper.toAbsDto(absences);
+    public List<Absence> getChildModifiableAbsenceInfos(Long childId) {
+        return absenceRepository.findUpcomingAbsences(childId);
     }
 
     @Override
-    public AttendanceDTOs.AbsenceDTO findAbsenceByDate(Long childId, LocalDate startDate, LocalDate endDate) {
+    public Absence findAbsenceByDate(Long childId, LocalDate startDate, LocalDate endDate) {
         Optional<Absence> absenceOp = absenceRepository.findModifiableAbsence(startDate, endDate, childId);
-        if(absenceOp.isPresent()) {
-            Absence absence = absenceOp.get();
-            return childMapper.toAbsDto(absence);
-        }
-        return null;
+        return absenceOp.orElse(null);
     }
 
     @Override
-    public AttendanceDTOs.ChildDTO registerChild(String name) {
-        Child child = childRepository.save(
+    public Child registerChild(String name) {
+        return childRepository.save(
                 new Child(name, userUtil.getAffiliatedCenter())
         );
-        return childMapper.toChildDto(child);
     }
 
     @Override
@@ -137,15 +125,14 @@ public class AbsServiceImpl implements AbsService {
 
     @Override
     @Transactional
-    public AttendanceDTOs.AbsenceDTO registerAbsence(Long childId, LocalDate startDate, LocalDate endDate, String memo) {
+    public Absence registerAbsence(Long childId, LocalDate startDate, LocalDate endDate, String memo) {
         // 날짜 유효성 검증 추가
         if (startDate.isAfter(endDate)) {
             throw new IllegalArgumentException("시작일이 종료일보다 늦을 수 없습니다.");
         }
         Child child = findChildById(childId);
         Absence absence = new Absence(child, startDate, endDate, memo);
-        absence = absenceRepository.save(absence);
-        return childMapper.toAbsDto(absence);
+        return absenceRepository.save(absence);
     }
 
     @Override
@@ -169,6 +156,7 @@ public class AbsServiceImpl implements AbsService {
         return childMapper.toCoMuDto(children);
     }
 
+    @Override
     public Child findChildById(Long childId){
         return childRepository.findById(childId).orElseThrow(() -> new ObjectNotFoundException("NOT FOUND"));
     }

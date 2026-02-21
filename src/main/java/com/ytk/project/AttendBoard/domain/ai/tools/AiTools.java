@@ -3,6 +3,8 @@ package com.ytk.project.AttendBoard.domain.ai.tools;
 import com.ytk.project.AttendBoard.domain.ai.dto.AiRequestDTOs;
 import com.ytk.project.AttendBoard.domain.ai.dto.AiResponseDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.*;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.MidSchedule;
 import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
@@ -30,11 +32,12 @@ public class AiTools {
             "Child 객체가 여러 건 조회된 경우, 반드시 사용자로부터 하나의 인스턴스로 특정될 수 있도록 하여야합니다.")
     public AiResponseDTOs.Response searchChildrenByName(AiRequestDTOs.SearchChildrenByNameDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        List<AttendanceDTOs.ChildDTO> result = attendanceService.searchChildrenByName(dto.name());
-        String resultMessage = (!result.isEmpty()) ? "총 " + result.size() + "개의 객체가 탐색되었습니다." : "해당 이름의 아이를 찾지 못했습니다.";
+        List<Child> responseRaw = attendanceService.searchChildrenByName(dto.name());
+        List<AttendanceDTOs.ChildDTO> response = childMapper.toChildDto(responseRaw);
+        String resultMessage = (!response.isEmpty()) ? "총 " + response.size() + "개의 객체가 탐색되었습니다." : "해당 이름의 아이를 찾지 못했습니다.";
         return new AiResponseDTOs.Response(
                 resultMessage,
-                result
+                response
         );
     }
 
@@ -57,9 +60,10 @@ public class AiTools {
     @Tool(description = "특정 아이의 다가오는 결석들을 조회합니다. 해당 Tool은 결석 정보를 수정/삭제 Tool에 앞서 실행되어야 합니다. 해당 결석 정보에서 얻어지는 Id 값으로")
     public AiResponseDTOs.Response searchUpcomingAbsences(AiRequestDTOs.SearchChildByIdDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        List<AttendanceDTOs.AbsenceDTO> result = attendanceService.getChildModifiableAbsenceInfos(dto.childId());
-        String message = (!result.isEmpty()) ? "총 " + result.size() + "개의 객체가 탐색되었습니다." : "다가오는 결석 정보를 찾지 못했습니다.";
-        return new AiResponseDTOs.Response(message, result);
+        List<Absence> responseRaw = attendanceService.getChildModifiableAbsenceInfos(dto.childId());
+        List<AttendanceDTOs.AbsenceDTO> response = childMapper.toAbsDto(responseRaw);
+        String message = (!response.isEmpty()) ? "총 " + response.size() + "개의 객체가 탐색되었습니다." : "다가오는 결석 정보를 찾지 못했습니다.";
+        return new AiResponseDTOs.Response(message, response);
     }
 
     /**
@@ -100,9 +104,10 @@ public class AiTools {
     @Tool(description = "'searchChildrenByName' 메서드에서 아이를 찾지 못헀을 경우, 새로운 아이 등록을 진행합니다.")
     public AiResponseDTOs.Response registerChild(AiRequestDTOs.RegisterChildDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        AttendanceDTOs.ChildDTO result = attendanceService.registerChild(dto.name());
+        Child responseRaw = attendanceService.registerChild(dto.name());
+        AttendanceDTOs.ChildDTO response = childMapper.toChildDto(responseRaw);
         String message = dto.name() + " 이름으로 새로운 아이가 등록되었습니다.";
-        return new AiResponseDTOs.Response(message, result);
+        return new AiResponseDTOs.Response(message, response);
     }
 
     /**
@@ -139,9 +144,10 @@ public class AiTools {
     @Tool(description = "아이의 결석을 등록합니다.")
     public AiResponseDTOs.Response registerAbsence(AiRequestDTOs.RegisterAbsenceDto dto){
         if (dto == null) return new AiResponseDTOs.Response("DTO가 null로 전달되었습니다.", null);
-        AttendanceDTOs.AbsenceDTO result = attendanceService.registerAbsence(dto.childId(), dto.startDate(), dto.endDate(), dto.memo());
+        Absence responseRaw = attendanceService.registerAbsence(dto.childId(), dto.startDate(), dto.endDate(), dto.memo());
         String message = "결석이 등록되었습니다.";
-        return new AiResponseDTOs.Response(message, result);
+        AttendanceDTOs.AbsenceDTO response = childMapper.toAbsDto(responseRaw);
+        return new AiResponseDTOs.Response(message, response);
 
     }
 

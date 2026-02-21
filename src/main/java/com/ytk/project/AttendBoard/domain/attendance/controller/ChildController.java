@@ -1,6 +1,8 @@
 package com.ytk.project.AttendBoard.domain.attendance.controller;
 
 import com.ytk.project.AttendBoard.domain.attendance.dto.*;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Absence;
+import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.MidSchedule;
 import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
@@ -78,9 +80,10 @@ public class ChildController {
             @PathVariable("child_id") Long childId,
             @RequestBody AttendanceDTOs.AbsenceRequestDTO dto
             ){
-        AttendanceDTOs.AbsenceDTO response = absService.registerAbsence(
+        Absence responseRaw = absService.registerAbsence(
                 childId, dto.startDate(), dto.endDate(), dto.memo()
         );
+        AttendanceDTOs.AbsenceDTO response = childMapper.toAbsDto(responseRaw);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -90,7 +93,8 @@ public class ChildController {
     )
     @GetMapping("/{child_id}/absence")
     public ResponseEntity<List<AttendanceDTOs.AbsenceDTO>> getAbsList(@PathVariable("child_id") Long childId){
-        List<AttendanceDTOs.AbsenceDTO> response = absService.getChildModifiableAbsenceInfos(childId);
+        List<Absence> responseRaw = absService.getChildModifiableAbsenceInfos(childId);
+        List<AttendanceDTOs.AbsenceDTO> response = childMapper.toAbsDto(responseRaw);
         return ResponseEntity.ok(response);
     }
 
@@ -131,7 +135,8 @@ public class ChildController {
     )
     @PostMapping("")
     public ResponseEntity<AttendanceDTOs.ChildDTO> registerChild(@RequestBody AttendanceDTOs.ChildRegisterDTO dto){
-        AttendanceDTOs.ChildDTO childDTO = absService.registerChild(dto.name());
+        Child child = absService.registerChild(dto.name());
+        AttendanceDTOs.ChildDTO childDTO = childMapper.toChildDto(child);
         return ResponseEntity.status(HttpStatus.CREATED).body(childDTO);
     }
 
