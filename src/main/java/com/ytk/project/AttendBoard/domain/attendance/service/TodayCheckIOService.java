@@ -1,7 +1,7 @@
 package com.ytk.project.AttendBoard.domain.attendance.service;
 
-import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
+import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -13,10 +13,10 @@ import java.util.List;
 public interface TodayCheckIOService {
 
     // 1. 특정 아이의 특정 날짜의 유동적 등하원 시간을 가져옵니다.
-    List<FlexibleCommuteDTOs.FlexibleCommuteDTO> getFlexibleCommuteTime(Long childId, LocalDate date);
+    List<TodayCheckInOut> getFlexibleCommuteTime(Long childId, LocalDate date);
 
     // 2. 특정 아이의 특정 날짜의 등원/하원 시간을 조정(등록/수정)합니다.
-    FlexibleCommuteDTOs.FlexibleCommuteDTO registerOrChangeFlexibleCommuteTime(Long childId,
+    TodayCheckInOut registerOrChangeFlexibleCommuteTime(Long childId,
                                                                                LocalDate date,
                                                                                CheckInOutType type,
                                                                                LocalTime time);

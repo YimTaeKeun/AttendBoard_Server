@@ -5,6 +5,8 @@ import com.ytk.project.AttendBoard.domain.ai.dto.AiResponseDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
+import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
 import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
@@ -20,6 +22,7 @@ public class AiTools {
     private final AbsService attendanceService;
     private final TodayCheckIOService tCioService;
     private final MidScheduleService midScService;
+    private final TCIOMapper tcioMapper;
 
     /**
      * 이름을 바탕으로 아이를 탐색합니다.
@@ -65,9 +68,10 @@ public class AiTools {
      * */
     @Tool(description = "특정 아이의 특정 날짜의 임시 등하원 스케줄을 가져옵니다.")
     public AiResponseDTOs.Response searchFlexibleCommuteInfo(AiRequestDTOs.CheckInOutDto dto){
-        List<FlexibleCommuteDTOs.FlexibleCommuteDTO> result = tCioService.getFlexibleCommuteTime(dto.childId(), dto.date());
-        String message = (!result.isEmpty()) ? "총 " + result.size() + "개의 객체가 탐색되었습니다." : "다가오는 결석 정보를 찾지 못했습니다.";
-        return new AiResponseDTOs.Response(message, result);
+        List<TodayCheckInOut> responseRaw = tCioService.getFlexibleCommuteTime(dto.childId(), dto.date());
+        List<FlexibleCommuteDTOs.FlexibleCommuteDTO> response = tcioMapper.toDTO(responseRaw);
+        String message = (!response.isEmpty()) ? "총 " + response.size() + "개의 객체가 탐색되었습니다." : "다가오는 결석 정보를 찾지 못했습니다.";
+        return new AiResponseDTOs.Response(message, response);
     }
 
     /**
@@ -119,12 +123,13 @@ public class AiTools {
      * */
     @Tool(description = "임시 등하원 시간을 등록/수정 합니다.")
     public AiResponseDTOs.Response registerOrChangeFlexibleCommute(AiRequestDTOs.RegisterCheckInOutDto dto){
-        FlexibleCommuteDTOs.FlexibleCommuteDTO tCioDto = tCioService.registerOrChangeFlexibleCommuteTime(
+        TodayCheckInOut responseRaw = tCioService.registerOrChangeFlexibleCommuteTime(
                 dto.childId(),
                 dto.date(),
                 dto.type(),
                 dto.time()
         );
+        FlexibleCommuteDTOs.FlexibleCommuteDTO tCioDto = tcioMapper.toDTO(responseRaw);
         String message = "아이의 임시 스케줄이 등록/변경되었습니다.";
         return new AiResponseDTOs.Response(message, tCioDto);
     }

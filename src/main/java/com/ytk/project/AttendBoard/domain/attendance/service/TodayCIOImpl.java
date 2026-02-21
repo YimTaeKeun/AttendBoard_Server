@@ -1,7 +1,5 @@
 package com.ytk.project.AttendBoard.domain.attendance.service;
 
-import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
-import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
 import com.ytk.project.AttendBoard.domain.attendance.entity.CheckInOutType;
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
@@ -19,21 +17,20 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class TodayCIOImpl implements TodayCheckIOService {
-    private final TCIOMapper mapper;
     private final TodayCheckInOutRepository tCioRepo;
     private final ChildRepository childRepo;
 
     @Override
-    public List<FlexibleCommuteDTOs.FlexibleCommuteDTO> getFlexibleCommuteTime(Long childId, LocalDate date) {
+    public List<TodayCheckInOut> getFlexibleCommuteTime(Long childId, LocalDate date) {
         if(date == null) date = LocalDate.now();
         List<TodayCheckInOut> flexibleCommuteTimes = tCioRepo.findAllByCheckDateIsAndChild_Id(date, childId);
         if(flexibleCommuteTimes.isEmpty()) return new ArrayList<>();
 
-        return mapper.toDTO(flexibleCommuteTimes);
+        return flexibleCommuteTimes;
     }
 
     @Override
-    public FlexibleCommuteDTOs.FlexibleCommuteDTO registerOrChangeFlexibleCommuteTime(Long childId, LocalDate date, CheckInOutType type, LocalTime time) {
+    public TodayCheckInOut registerOrChangeFlexibleCommuteTime(Long childId, LocalDate date, CheckInOutType type, LocalTime time) {
         if(date == null) date = LocalDate.now();
         TodayCheckInOut tCio = findModifiableFlexibleCommuteTime(childId, date, type);
         Child child = findChildById(childId);
@@ -41,9 +38,7 @@ public class TodayCIOImpl implements TodayCheckIOService {
         tCio.setCheckDate(date);
         tCio.setCheckInOutType(type);
         tCio.setCheckTime(time);
-        TodayCheckInOut saved = tCioRepo.save(tCio);// 객체 저장
-
-        return mapper.toDTO(saved);
+        return tCioRepo.save(tCio);// 객체 저장
     }
 
     @Override

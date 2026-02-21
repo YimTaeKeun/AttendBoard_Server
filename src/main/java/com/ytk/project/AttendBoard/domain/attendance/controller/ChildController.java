@@ -3,6 +3,8 @@ package com.ytk.project.AttendBoard.domain.attendance.controller;
 import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
 import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.TCIOMapper;
+import com.ytk.project.AttendBoard.domain.attendance.entity.TodayCheckInOut;
 import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
 import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
 import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
@@ -24,6 +26,7 @@ public class ChildController {
     private final AbsService absService;
     private final MidScheduleService midScheduleService;
     private final TodayCheckIOService tCioService;
+    private final TCIOMapper tcioMapper;
 
     @Operation(
             summary = "센터 모든 아이들 조회",
@@ -139,12 +142,13 @@ public class ChildController {
     )
     @PostMapping("/flx-com")
     public ResponseEntity<FlexibleCommuteDTOs.FlexibleCommuteDTO> registerFlexibleCommute(@RequestBody FlexibleCommuteDTOs.FlxComRequestDTO dto){
-        FlexibleCommuteDTOs.FlexibleCommuteDTO response = tCioService.registerOrChangeFlexibleCommuteTime(
+        TodayCheckInOut responseRaw = tCioService.registerOrChangeFlexibleCommuteTime(
                 dto.childId(),
                 dto.date(),
                 dto.checkInOutType(),
                 dto.time()
         );
+        FlexibleCommuteDTOs.FlexibleCommuteDTO response = tcioMapper.toDTO(responseRaw);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
