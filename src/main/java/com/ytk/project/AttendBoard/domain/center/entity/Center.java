@@ -2,10 +2,13 @@ package com.ytk.project.AttendBoard.domain.center.entity;
 
 import com.ytk.project.AttendBoard.domain.attendance.entity.Child;
 import com.ytk.project.AttendBoard.domain.usr.entity.User;
+import com.ytk.project.AttendBoard.global.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +17,9 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Center {
+@SQLDelete(sql = "UPDATE center SET is_deleted = true WHERE id = ?")
+@SQLRestriction("is_deleted = false")
+public class Center extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

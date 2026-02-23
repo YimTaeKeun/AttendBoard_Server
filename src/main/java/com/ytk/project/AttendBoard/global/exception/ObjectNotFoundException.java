@@ -12,11 +12,11 @@ public class ObjectNotFoundException extends UnexpectedCustomException {
 
     @Override
     public String getExceptionCode() {
-        return "";
+        return exceptionCode;
     }
 
     @Override
     public HttpStatus getHttpStatus() {
-        return null;
+        return httpStatus;
     }
 }

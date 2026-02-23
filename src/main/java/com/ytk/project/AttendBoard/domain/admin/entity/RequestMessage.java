@@ -6,12 +6,16 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
+@SQLDelete(sql = "UPDATE request_message SET is_deleted = true WHERE id = ?")
+@SQLRestriction("is_deleted = false")
 public class RequestMessage extends BaseEntity {
     @Id
     @GeneratedValue
