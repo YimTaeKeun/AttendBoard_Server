@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,8 +35,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        // 요청 로그 생성
-        log.info(request.getMethod() + " " + request.getRequestURI());
+        requestLog(request);
         // 여기서 토큰 검증 및 사용자 업로드를 진행합니다.
         // 1. 요청 토큰 검증
         String header = request.getHeader("Authorization");
@@ -65,6 +65,16 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             }
         }
         doFilter(request,response,filterChain);
+    }
+
+    private void requestLog(HttpServletRequest request){
+        // 로그 예외 설정
+        String[] excludePaths = {
+                "/actuator/prometheus",
+        };
+        for(String each: excludePaths) if(request.getRequestURI().contains(each)) return;
+        // 요청 로그 생성
+        log.info("{} {}", request.getMethod(), request.getRequestURI());
     }
 
     private void uploadUser(String sub){
