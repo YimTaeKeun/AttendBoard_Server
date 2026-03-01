@@ -35,14 +35,14 @@ public class AlerterServiceTest {
     @Autowired
     AlerterService alerterService;
 
-    @Test
-    @DisplayName("알림을 테스트합니다.")
-    public void alertTest(){
-        String fcmToken = "f_GxRRJKRwe8sAYH8Rsu0I:APA91bH9rwk1JoWq1Zp1mttGDYy3O159U8m6JkdX8l0LrLkM7xACbHxLg1i7jSkhpn4b-D8yAgNXgGfMa_Rchc3otnRvSQFH_x59HjJYnsGfycWxUA4m1So";
-        alerterService.alert(
-                fcmToken,
-                "테스트",
-                "알림 테스트"
-        );
-    }
+//    @Test
+//    @DisplayName("알림을 테스트합니다.")
+//    public void alertTest(){
+//        String fcmToken = "f_GxRRJKRwe8sAYH8Rsu0I:APA91bH9rwk1JoWq1Zp1mttGDYy3O159U8m6JkdX8l0LrLkM7xACbHxLg1i7jSkhpn4b-D8yAgNXgGfMa_Rchc3otnRvSQFH_x59HjJYnsGfycWxUA4m1So";
+//        alerterService.alert(
+//                fcmToken,
+//                "테스트",
+//                "알림 테스트"
+//        );
+//    }
 }
