@@ -23,7 +23,8 @@ public interface ChildRepository extends JpaRepository<Child,Long> {
     @Query("SELECT DISTINCT c FROM Child c " +
             "JOIN FETCH c.center cen " + // 다대 일 조인
             "LEFT JOIN FETCH c.commuteTimes " + // 일대 다 조인, 시간표 비어있는 친구들도 조회하기 위해 LEFT JOIN
-            "WHERE cen.id = :centerId"
+            "WHERE cen.id = :centerId " +
+            "ORDER BY c.childName"
     )
     List<Child> findAllChildWithCommuteTimes(Long centerId);
 
@@ -33,6 +34,7 @@ public interface ChildRepository extends JpaRepository<Child,Long> {
     @Query("SELECT c FROM Child c " +
             "LEFT JOIN FETCH c.commuteTimes ct " + // 일대 다 페치 조인, childId에 해당하는 아이만 commuteTimes 갖고옴
             "JOIN FETCH c.center cen " + // 다대 일 페치 조인
-            "WHERE c.id = :childId")
+            "WHERE c.id = :childId " +
+            "ORDER BY c.childName")
     Optional<Child> findChildWithAll(Long childId);
 }

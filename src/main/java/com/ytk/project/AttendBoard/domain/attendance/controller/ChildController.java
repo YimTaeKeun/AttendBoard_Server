@@ -168,6 +168,28 @@ public class ChildController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(
+            summary = "아이 정보 삭제",
+            description = "아이 정보를 DB에서 삭제 진행합니다.",
+            responses = {@ApiResponse(responseCode = "204")}
+    )
+    @DeleteMapping("/{child_id}")
+    public ResponseEntity<?> deleteChild(@PathVariable("child_id") Long childId){
+        absService.deleteChildById(childId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "중간 스케줄 삭제",
+            description = "중간 스케줄 정보를 삭제합니다.",
+            responses = {@ApiResponse(responseCode = "204")}
+    )
+    @DeleteMapping("/mid/{midSchedule_id}")
+    public ResponseEntity<?> deleteMidSchedule(@PathVariable("midSchedule_id") Long midScheduleId){
+        midScheduleService.deleteById(midScheduleId);
+        return ResponseEntity.noContent().build();
+    }
+
 
 
 }
