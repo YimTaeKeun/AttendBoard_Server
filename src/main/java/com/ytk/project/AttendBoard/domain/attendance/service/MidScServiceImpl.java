@@ -33,7 +33,7 @@ public class MidScServiceImpl implements MidScheduleService{
 
     @Override
     @Transactional
-    public MidSchedule registerMidSchedule(Long childId, DayOfTheWeek dayOfTheWeek, LocalTime fixedScheduleStartTime, LocalTime fixedScheduleEndTime) {
+    public MidSchedule registerMidSchedule(Long childId, DayOfTheWeek dayOfTheWeek, LocalTime fixedScheduleStartTime, LocalTime fixedScheduleEndTime, String memo) {
         Child child = childRepo.findById(childId).orElseThrow(() -> new ObjectNotFoundException("Id: " + childId + "에 해당하는 Child 엔티티가 없습니다."));
         // 혹시나 중복 시간 대에 스케줄이 있지는 않은지 탐색
         Optional<MidSchedule> overlapInstanceOp = midScRepo.findOverlapInstance(childId, dayOfTheWeek, fixedScheduleStartTime, fixedScheduleEndTime);
@@ -44,16 +44,18 @@ public class MidScServiceImpl implements MidScheduleService{
                 child,
                 dayOfTheWeek,
                 fixedScheduleStartTime,
-                fixedScheduleEndTime
+                fixedScheduleEndTime,
+                memo
         ));
     }
 
     @Override
     @Transactional
-    public MidSchedule changeMidSchedule(Long midScheduleId, LocalTime fixedScheduleStartTime, LocalTime fixedScheduleEndTime) {
+    public MidSchedule changeMidSchedule(Long midScheduleId, LocalTime fixedScheduleStartTime, LocalTime fixedScheduleEndTime, String memo) {
         MidSchedule entity = findById(midScheduleId);
         if(fixedScheduleStartTime != null) entity.setFixedScheduleStartTime(fixedScheduleStartTime);
         if(fixedScheduleEndTime != null) entity.setFixedScheduleEndTime(fixedScheduleEndTime);
+        if(memo != null) entity.setMemo(memo);
         return entity;
     }
 

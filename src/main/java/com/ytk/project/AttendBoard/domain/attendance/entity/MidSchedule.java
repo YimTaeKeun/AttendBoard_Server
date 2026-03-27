@@ -34,6 +34,10 @@ public class MidSchedule {
     @Column
     private LocalTime fixedScheduleEndTime;
 
+    // 메모
+    @Column
+    private String memo;
+
     public MidSchedule(
             Child child,
             DayOfTheWeek dayOfTheWeek,
@@ -44,5 +48,20 @@ public class MidSchedule {
         this.dayOfTheWeek = dayOfTheWeek;
         this.fixedScheduleStartTime = fixedScheduleStartTime;
         this.fixedScheduleEndTime = fixedScheduleEndTime;
+    }
+
+    // 메모 관련된 생성자 추가
+    public MidSchedule(
+            Child child,
+            DayOfTheWeek dayOfTheWeek,
+            LocalTime fixedScheduleStartTime,
+            LocalTime fixedScheduleEndTime,
+            String memo
+    ) {
+        this.child = child;
+        this.dayOfTheWeek = dayOfTheWeek;
+        this.fixedScheduleStartTime = fixedScheduleStartTime;
+        this.fixedScheduleEndTime = fixedScheduleEndTime;
+        this.memo = memo;
     }
 }

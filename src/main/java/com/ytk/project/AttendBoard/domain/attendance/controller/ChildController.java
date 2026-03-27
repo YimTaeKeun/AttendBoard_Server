@@ -49,6 +49,17 @@ public class ChildController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(
+            summary = "오늘 결석생 조회",
+            description = "오늘 날짜의 결석생들을 조회합니다."
+    )
+    @GetMapping("/absence")
+    public ResponseEntity<List<AttendanceDTOs.AbsenceDTO>> findTodayAbsenceChildren(){
+        List<Absence> response = absService.findAllTodayAbsentChildren();
+        List<AttendanceDTOs.AbsenceDTO> dto = childMapper.toAbsDto(response);
+        return ResponseEntity.ok(dto);
+    }
+
 
     @Operation(
             summary = "특정 아이의 등하원 스케줄을 설정",
@@ -112,7 +123,8 @@ public class ChildController {
                 childId,
                 dto.dayOfTheWeek(),
                 dto.startTime(),
-                dto.endTime()
+                dto.endTime(),
+                dto.memo()
         );
         MidScheduleDTOs.MidScheduleDTO response = childMapper.toMidScheduleDto(responseRaw);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -187,6 +199,17 @@ public class ChildController {
     @DeleteMapping("/mid/{midSchedule_id}")
     public ResponseEntity<?> deleteMidSchedule(@PathVariable("midSchedule_id") Long midScheduleId){
         midScheduleService.deleteById(midScheduleId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "결석 정보 삭제",
+            description = "학생의 결석 정보를 삭제합니다.",
+            responses = {@ApiResponse(responseCode = "204")}
+    )
+    @DeleteMapping("/absence/{absence_id}")
+    public ResponseEntity<?> deleteAbsence(@PathVariable("absence_id") Long absenceId){
+        absService.deleteAbsenceById(absenceId);
         return ResponseEntity.noContent().build();
     }
 

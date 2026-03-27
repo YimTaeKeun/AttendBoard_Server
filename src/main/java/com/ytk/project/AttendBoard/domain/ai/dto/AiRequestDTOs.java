@@ -85,7 +85,9 @@ public class AiRequestDTOs {
             @JsonPropertyDescription("중간 스케줄 시작 시간입니다. 학원 등의 이유로 일시적으로 센터 밖으로 벗어나는 시간을 의미합니다.")
             LocalTime fixedScheduleStartTime,
             @JsonPropertyDescription("중간 스케줄을 마치고 재등원하는 시간입니다.")
-            LocalTime fixedScheduleEndTime
+            LocalTime fixedScheduleEndTime,
+            @JsonPropertyDescription("중간스케줄과 관련된 메모 입니다. 어느 중간 스케줄이 있는지 등을 기록합니다. 없으면 빈칸 가능합니다.")
+            String memo
     ){}
 
     public record ChangeMidScheduleDto(
@@ -94,7 +96,9 @@ public class AiRequestDTOs {
             @JsonPropertyDescription("중간 스케줄 시작 시간입니다. 학원 등의 이유로 일시적으로 센터 밖으로 벗어나는 시간을 의미합니다.")
             LocalTime fixedScheduleStartTime,
             @JsonPropertyDescription("중간 스케줄을 마치고 재등원하는 시간입니다.")
-            LocalTime fixedScheduleEndTime
+            LocalTime fixedScheduleEndTime,
+            @JsonPropertyDescription("중간스케줄과 관련된 메모 입니다. 어느 중간 스케줄이 있는지 등을 기록합니다. 없으면 빈칸 가능합니다.")
+            String memo
     ){}
 
     public record DeleteAbsence(

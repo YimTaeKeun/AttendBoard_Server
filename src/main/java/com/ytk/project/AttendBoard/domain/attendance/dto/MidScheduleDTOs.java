@@ -35,6 +35,8 @@ public class MidScheduleDTOs {
             @Schema(description = "시작 시간")
             LocalTime startTime,
             @Schema(description = "종료 시간 (재등원 시간)")
-            LocalTime endTime
+            LocalTime endTime,
+            @Schema(description = "메모")
+            String memo
     ){}
 }

@@ -19,14 +19,16 @@ public interface MidScheduleService {
             Long childId,
             DayOfTheWeek dayOfTheWeek,
             LocalTime fixedScheduleStartTime,
-            LocalTime fixedScheduleEndTime
+            LocalTime fixedScheduleEndTime,
+            String memo
     );
 
     // 3. MidSchedule Id를 바탕으로 중간 스케줄을 변경합니다. null 값인 경우 변경이 되지 않습니다.
     MidSchedule changeMidSchedule(
             Long midScheduleId,
             LocalTime fixedScheduleStartTime,
-            LocalTime fixedScheduleEndTime
+            LocalTime fixedScheduleEndTime,
+            String memo
     );
 
 
