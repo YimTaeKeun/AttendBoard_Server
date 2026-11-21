@@ -1,0 +1,164 @@
+package com.ytk.project.AttendBoard.domain.attendance.controller;
+
+import com.ytk.project.AttendBoard.domain.attendance.dto.AttendanceDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.FlexibleCommuteDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.dto.MidScheduleDTOs;
+import com.ytk.project.AttendBoard.domain.attendance.service.AbsService;
+import com.ytk.project.AttendBoard.domain.attendance.service.MidScheduleService;
+import com.ytk.project.AttendBoard.domain.attendance.service.TodayCheckIOService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/child")
+@Tag(name = "아이들 관련 API")
+public class ChildController {
+    private final AbsService absService;
+    private final MidScheduleService midScheduleService;
+    private final TodayCheckIOService tCioService;
+
+    @Operation(
+            summary = "센터 모든 아이들 조회",
+            description = "센터 내 모든 아이들을 조회합니다."
+    )
+    @GetMapping("")
+    public ResponseEntity<List<AttendanceDTOs.CommuteTimeDTO>> findAllUser(){
+        List<AttendanceDTOs.CommuteTimeDTO> allChildrenDetailByCenter = absService.findAllChildrenDetailByCenter();
+        return ResponseEntity.ok(allChildrenDetailByCenter);
+    }
+
+    @Operation(
+            summary = "오늘 등하원 시간 조회",
+            description = "결석, 변동 등하원 스케줄을 반영한 오늘 날짜의 등하원 스케줄을 가져옵니다."
+    )
+    @GetMapping("/today-time-table")
+    public ResponseEntity<List<AttendanceDTOs.CheckInOutDTO>> getTodaySchedules(){
+        List<AttendanceDTOs.CheckInOutDTO> response = absService.findAllTodayAttendChildren();
+        return ResponseEntity.ok(response);
+    }
+
+
+    @Operation(
+            summary = "특정 아이의 등하원 스케줄을 설정",
+            description = "특정 아이의 등하원 스케줄을 설정하거나 변경합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
+    )
+    @PostMapping("/{child_id}/schedule")
+    public ResponseEntity<AttendanceDTOs.CommuteTimeDTO> setChildSchedule(
+            @PathVariable("child_id") Long childId,
+            @RequestBody AttendanceDTOs.ScheduleRequestDTo dto
+            ){
+        AttendanceDTOs.CommuteTimeDTO response = absService.createOrChangeCheckInOutTime(
+                childId,
+                dto.dayOfTheWeek(),
+                dto.checkInTime(),
+                dto.checkOutTime()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+
+    @Operation(
+            summary = "특정 아이의 결석 날짜를 지정합니다.",
+            description = "특정 아이의 결석 날짜를 지정합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
+    )
+    @PostMapping("/{child_id}/absence")
+    public ResponseEntity<AttendanceDTOs.AbsenceDTO> addAbsence(
+            @PathVariable("child_id") Long childId,
+            @RequestBody AttendanceDTOs.AbsenceRequestDTO dto
+            ){
+        AttendanceDTOs.AbsenceDTO response = absService.registerAbsence(
+                childId, dto.startDate(), dto.endDate(), dto.memo()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "결석 날짜 리스트",
+            description = "특정 아이의 다가오는 결석 날짜들을 조회합니다."
+    )
+    @GetMapping("/{child_id}/absence")
+    public ResponseEntity<List<AttendanceDTOs.AbsenceDTO>> getAbsList(@PathVariable("child_id") Long childId){
+        List<AttendanceDTOs.AbsenceDTO> response = absService.getChildModifiableAbsenceInfos(childId);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "중간 스케줄 등록",
+            description = "아이의 중간스케줄을 등록합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
+    )
+    @PostMapping("/{child_id}/mid")
+    public ResponseEntity<MidScheduleDTOs.MidScheduleDTO> addMid(
+            @PathVariable("child_id") Long childId,
+            @RequestBody MidScheduleDTOs.MidScheduleRequestDTO dto
+    ){
+        MidScheduleDTOs.MidScheduleDTO response = midScheduleService.registerMidSchedule(
+                childId,
+                dto.dayOfTheWeek(),
+                dto.startTime(),
+                dto.endTime()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "아이의 상세 정보 조회",
+            description = "아이의 상세 정보를 조회합니다."
+    )
+    @GetMapping("/{child_id}")
+    public ResponseEntity<AttendanceDTOs.ChildDetailDTO> getMid(@PathVariable("child_id") Long childId){
+        AttendanceDTOs.ChildDetailDTO response = absService.getChildDetail(childId);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "원생 등록",
+            description = "센터 원생을 등록합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
+    )
+    @PostMapping("")
+    public ResponseEntity<AttendanceDTOs.ChildDTO> registerChild(@RequestBody AttendanceDTOs.ChildRegisterDTO dto){
+        AttendanceDTOs.ChildDTO childDTO = absService.registerChild(dto.name());
+        return ResponseEntity.status(HttpStatus.CREATED).body(childDTO);
+    }
+
+    @Operation(
+            summary = "임시 등/하원 등록",
+            description = "임시 등/하원 정보를 등록합니다.",
+            responses = {@ApiResponse(responseCode = "201")}
+    )
+    @PostMapping("/flx-com")
+    public ResponseEntity<FlexibleCommuteDTOs.FlexibleCommuteDTO> registerFlexibleCommute(@RequestBody FlexibleCommuteDTOs.FlxComRequestDTO dto){
+        FlexibleCommuteDTOs.FlexibleCommuteDTO response = tCioService.registerOrChangeFlexibleCommuteTime(
+                dto.childId(),
+                dto.date(),
+                dto.checkInOutType(),
+                dto.time()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "임시 등/하원 정보 삭제",
+            description = "임시 등/하원 정보를 삭제 합니다.",
+            responses = {@ApiResponse(responseCode = "204")}
+    )
+    @DeleteMapping("/flx-com/{flx_id}")
+    public ResponseEntity<?> deleteFlexibleCommute(@PathVariable("flx_id") Long flxId){
+        tCioService.deleteFlexibleCommuteTime(flxId);
+        return ResponseEntity.noContent().build();
+    }
+
+
+
+}

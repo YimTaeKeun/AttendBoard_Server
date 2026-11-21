@@ -353,3 +353,12 @@ gradle-app.setting
 
 # 환경 파일
 .env
+
+# docker 및 기타 설정 파일
+docker-compose.yml
+Dockerfile
+loki-config.yaml
+promtail-config.yml
+
+# 파이어베이스 설정파일
+firebase-service-account.json
